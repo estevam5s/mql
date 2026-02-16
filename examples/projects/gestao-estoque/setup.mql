@@ -1,0 +1,7 @@
+USE gestao_estoque
+CREATE COLLECTION categorias
+CREATE COLLECTION fornecedores
+CREATE COLLECTION produtos
+CREATE COLLECTION movimentacoes
+CREATE COLLECTION usuarios
+SELECT "Colecoes criadas com sucesso!"

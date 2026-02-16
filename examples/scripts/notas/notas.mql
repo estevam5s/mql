@@ -1,0 +1,133 @@
+# Script MQL - Sistema de Cadastro de Notas
+# ===========================================
+# Gerenciamento de notas escolares, alunos e disciplinas
+
+# Inicializar banco de dados
+INIT DATABASE notas;
+
+# Selecionar banco
+USE notas;
+
+# Criar collections
+CREATE COLLECTION alunos;
+CREATE COLLECTION disciplinas;
+CREATE COLLECTION bimestres;
+CREATE COLLECTION notas;
+CREATE COLLECTION medias;
+
+# ================================================
+# ALUNOS
+# ================================================
+INSERT INTO alunos ({ra: 'R001', nome: 'Ana Beatriz Silva', cpf: '10101010101', data_nasc: '2008-03-15', serie: 1, turma: 'A', email: 'ana.beatriz@escola.com', telefone: '11911112222', responsavel: 'Maria Silva', status: 'ativo'});
+
+INSERT INTO alunos ({ra: 'R002', nome: 'Bruno Costa Santos', cpf: '20202020202', data_nasc: '2008-07-22', serie: 1, turma: 'A', email: 'bruno.costa@escola.com', telefone: '11922223333', responsavel: 'José Costa', status: 'ativo'});
+
+INSERT INTO alunos ({ra: 'R003', nome: 'Carla Oliveira Lima', cpf: '30303030303', data_nasc: '2007-11-10', serie: 2, turma: 'B', email: 'carla.oliveira@escola.com', telefone: '11933334444', responsavel: 'Pedro Oliveira', status: 'ativo'});
+
+INSERT INTO alunos ({ra: 'R004', nome: 'Daniel Ferreira Rocha', cpf: '40404040404', data_nasc: '2007-05-05', serie: 2, turma: 'B', email: 'daniel.ferreira@escola.com', telefone: '11944445555', responsavel: 'Lucas Ferreira', status: 'ativo'});
+
+INSERT INTO alunos ({ra: 'R005', nome: 'Eduarda Almeida Pinto', cpf: '50505050505', data_nasc: '2006-09-18', serie: 3, turma: 'A', email: 'eduarda.almeida@escola.com', telefone: '11955556666', responsavel: 'Carlos Almeida', status: 'ativo'});
+
+INSERT INTO alunos ({ra: 'R006', nome: 'Felipe Sousa Castro', cpf: '60606060606', data_nasc: '2006-01-25', serie: 3, turma: 'A', email: 'felipe.sousa@escola.com', telefone: '11966667777', responsavel: 'Roberto Sousa', status: 'ativo'});
+
+INSERT INTO alunos ({ra: 'R007', nome: 'Gabriela Nunes Vieira', cpf: '70707070707', data_nasc: '2008-12-08', serie: 1, turma: 'B', email: 'gabriela.nunes@escola.com', telefone: '11977778888', responsavel: 'Marcia Nunes', status: 'ativo'});
+
+INSERT INTO alunos ({ra: 'R008', nome: 'Henrique Martins Dias', cpf: '80808080808', data_nasc: '2007-04-30', serie: 2, turma: 'A', email: 'henrique.martins@escola.com', telefone: '11988889999', responsavel: 'Paulo Martins', status: 'inativo'});
+
+INSERT INTO alunos ({ra: 'R009', nome: 'Isabella Rodrigues Lima', cpf: '90909090909', data_nasc: '2006-08-12', serie: 3, turma: 'B', email: 'isabella.rodrigues@escola.com', telefone: '11999990000', responsavel: 'André Rodrigues', status: 'ativo'});
+
+INSERT INTO alunos ({ra: 'R010', nome: 'João Pedro Teixeira', cpf: '10101010110', data_nasc: '2007-02-28', serie: 2, turma: 'A', email: 'joao.teixeira@escola.com', telefone: '11910101010', responsavel: 'Ricardo Teixeira', status: 'ativo'});
+
+# ================================================
+# DISCIPLINAS
+# ================================================
+INSERT INTO disciplinas ({codigo: 'MAT', nome: 'Matemática', professor: 'Prof. Carlos', carga_horaria: 200});
+INSERT INTO disciplinas ({codigo: 'PORT', nome: 'Português', professora: 'Profa. Ana', carga_horaria: 200});
+INSERT INTO disciplinas ({codigo: 'CIEN', nome: 'Ciências', professor: 'Prof. Roberto', carga_horaria: 150});
+INSERT INTO disciplinas ({codigo: 'HIST', nome: 'História', professora: 'Profa. Julia', carga_horaria: 150});
+INSERT INTO disciplinas ({codigo: 'GEO', nome: 'Geografia', professor: 'Prof. Marcos', carga_horaria: 150});
+INSERT INTO disciplinas ({codigo: 'ING', nome: 'Inglês', professora: 'Profa. Paula', carga_horaria: 100});
+INSERT INTO disciplinas ({codigo: 'ED_FIS', nome: 'Educação Física', professor: 'Prof. Fernando', carga_horaria: 100});
+INSERT INTO disciplines ({codigo: 'ART', nome: 'Arte', professora: 'Profa. Carla', carga_horaria: 100});
+
+# ================================================
+# BIMESTRES
+# ================================================
+INSERT INTO bimestres ({id: 1, nome: '1º Bimestre', data_inicio: '2024-02-01', data_fim: '2024-04-15'});
+INSERT INTO bimestres ({id: 2, nome: '2º Bimestre', data_inicio: '2024-04-16', data_fim: '2024-06-30'});
+INSERT INTO bimestres ({id: 3, nome: '3º Bimestre', data_inicio: '2024-08-01', data_fim: '2024-10-15'});
+INSERT INTO bimestres ({id: 4, nome: '4º Bimestre', data_inicio: '2024-10-16', data_fim: '2024-12-15'});
+
+# ================================================
+# NOTAS
+# ================================================
+-- 1º Bimestre
+INSERT INTO notas ({aluno: 'R001', disciplina: 'MAT', bimestre: 1, prova1: 8.5, prova2: 9.0, trabalho: 8.0, media: 8.5, falta: 2});
+INSERT INTO notas ({aluno: 'R001', disciplina: 'PORT', bimestre: 1, prova1: 7.0, prova2: 8.5, trabalho: 9.0, media: 8.2, falta: 1});
+INSERT INTO notas ({aluno: 'R001', disciplina: 'CIEN', bimestre: 1, prova1: 9.0, prova2: 9.5, trabalho: 10.0, media: 9.5, falta: 0});
+
+INSERT INTO notas ({aluno: 'R002', disciplina: 'MAT', bimestre: 1, prova1: 6.0, prova2: 7.0, trabalho: 7.5, media: 6.8, falta: 4});
+INSERT INTO notas ({aluno: 'R002', disciplina: 'PORT', bimestre: 1, prova1: 8.0, prova2: 8.5, trabalho: 9.0, media: 8.5, falta: 2});
+INSERT INTO notas ({aluno: 'R002', disciplina: 'CIEN', bimestre: 1, prova1: 7.5, prova2: 8.0, trabalho: 8.0, media: 7.8, falta: 3});
+
+INSERT INTO notas ({aluno: 'R003', disciplina: 'MAT', bimestre: 1, prova1: 9.0, prova2: 9.5, trabalho: 10.0, media: 9.5, falta: 1});
+INSERT INTO notas ({aluno: 'R003', disciplina: 'PORT', bimestre: 1, prova1: 8.5, prova2: 9.0, trabalho: 8.0, media: 8.5, falta: 0});
+INSERT INTO notas ({aluno: 'R003', disciplina: 'HIST', bimestre: 1, prova1: 7.0, prova2: 8.0, trabalho: 8.5, media: 7.8, falta: 2});
+
+INSERT INTO notas ({aluno: 'R004', disciplina: 'MAT', bimestre: 1, prova1: 5.0, prova2: 6.0, trabalho: 6.5, media: 5.8, falta: 5});
+INSERT INTO notas ({aluno: 'R004', disciplina: 'PORT', bimestre: 1, prova1: 6.5, prova2: 7.0, trabalho: 7.0, media: 6.8, falta: 3});
+INSERT INTO notas ({aluno: 'R004', disciplina: 'ING', bimestre: 1, prova1: 8.0, prova2: 8.5, trabalho: 9.0, media: 8.5, falta: 1});
+
+INSERT INTO notas ({aluno: 'R005', disciplina: 'MAT', bimestre: 1, prova1: 10.0, prova2: 9.5, trabalho: 10.0, media: 9.8, falta: 0});
+INSERT INTO notas ({aluno: 'R005', disciplina: 'PORT', bimestre: 1, prova1: 9.0, prova2: 9.5, trabalho: 9.0, media: 9.2, falta: 1});
+INSERT INTO notas ({aluno: 'R005', disciplina: 'CIEN', bimestre: 1, prova1: 8.5, prova2: 9.0, trabalho: 9.5, media: 9.0, falta: 0});
+
+-- 2º Bimestre
+INSERT INTO notas ({aluno: 'R001', disciplina: 'MAT', bimestre: 2, prova1: 9.0, prova2: 8.5, trabalho: 9.0, media: 8.8, falta: 1});
+INSERT INTO notas ({aluno: 'R001', disciplina: 'PORT', bimestre: 2, prova1: 8.0, prova2: 8.0, trabalho: 8.5, media: 8.2, falta: 0});
+INSERT INTO notas ({aluno: 'R001', disciplina: 'CIEN', bimestre: 2, prova1: 8.5, prova2: 9.0, trabalho: 9.5, media: 9.0, falta: 2});
+
+INSERT INTO notas ({aluno: 'R002', disciplina: 'MAT', bimestre: 2, prova1: 7.0, prova2: 7.5, trabalho: 8.0, media: 7.5, falta: 3});
+INSERT INTO notas ({aluno: 'R002', disciplina: 'PORT', bimestre: 2, prova1: 9.0, prova2: 9.5, trabalho: 10.0, media: 9.5, falta: 1});
+INSERT INTO notas ({aluno: 'R002', disciplina: 'CIEN', bimestre: 2, prova1: 8.0, prova2: 8.5, trabalho: 8.0, media: 8.2, falta: 2});
+
+INSERT INTO notas ({aluno: 'R003', disciplina: 'MAT', bimestre: 2, prova1: 8.5, prova2: 9.0, trabalho: 9.5, media: 9.0, falta: 0});
+INSERT INTO notas ({aluno: 'R003', disciplina: 'PORT', bimestre: 2, prova1: 9.0, prova2: 9.5, trabalho: 9.0, media: 9.2, falta: 1});
+INSERT INTO notas ({aluno: 'R003', disciplina: 'HIST', bimestre: 2, prova1: 8.0, prova2: 8.5, trabalho: 9.0, media: 8.5, falta: 1});
+
+INSERT INTO notas ({aluno: 'R004', disciplina: 'MAT', bimestre: 2, prova1: 6.0, prova2: 6.5, trabalho: 7.0, media: 6.5, falta: 4});
+INSERT INTO notas ({aluno: 'R004', disciplina: 'PORT', bimestre: 2, prova1: 7.0, prova2: 7.5, trabalho: 8.0, media: 7.5, falta: 2});
+INSERT INTO notas ({aluno: 'R004', disciplina: 'ING', bimestre: 2, prova1: 8.5, prova2: 9.0, trabalho: 9.5, media: 9.0, falta: 0});
+
+INSERT INTO notas ({aluno: 'R005', disciplina: 'MAT', bimestre: 2, prova1: 9.5, prova2: 10.0, trabalho: 10.0, media: 9.8, falta: 0});
+INSERT INTO notas ({aluno: 'R005', disciplina: 'PORT', bimestre: 2, prova1: 9.5, prova2: 9.0, trabalho: 9.5, media: 9.3, falta: 0});
+INSERT INTO notas ({aluno: 'R005', disciplina: 'CIEN', bimestre: 2, prova1: 9.0, prova2: 9.5, trabalho: 10.0, media: 9.5, falta: 1});
+
+# ================================================
+# MÉDIAS FINAIS
+# ================================================
+INSERT INTO medias ({aluno: 'R001', disciplina: 'MAT', media_final: 8.7, situacao: 'aprovado'});
+INSERT INTO medias ({aluno: 'R001', disciplina: 'PORT', media_final: 8.2, situacao: 'aprovado'});
+INSERT INTO medias ({aluno: 'R001', disciplina: 'CIEN', media_final: 9.3, situacao: 'aprovado'});
+
+INSERT INTO medias ({aluno: 'R002', disciplina: 'MAT', media_final: 7.2, situacao: 'aprovado'});
+INSERT INTO medias ({aluno: 'R002', disciplina: 'PORT', media_final: 9.0, situacao: 'aprovado'});
+INSERT INTO medias ({aluno: 'R002', disciplina: 'CIEN', media_final: 8.0, situacao: 'aprovado'});
+
+INSERT INTO medias ({aluno: 'R003', disciplina: 'MAT', media_final: 9.3, situacao: 'aprovado'});
+INSERT INTO medias ({aluno: 'R003', disciplina: 'PORT', media_final: 8.9, situacao: 'aprovado'});
+INSERT INTO medias ({aluno: 'R003', disciplina: 'HIST', media_final: 8.2, situacao: 'aprovado'});
+
+INSERT INTO medias ({aluno: 'R004', disciplina: 'MAT', media_final: 6.2, situacao: 'recuperacao'});
+INSERT INTO medias ({aluno: 'R004', disciplina: 'PORT', media_final: 7.2, situacao: 'aprovado'});
+INSERT INTO medias ({aluno: 'R004', disciplina: 'ING', media_final: 8.8, situacao: 'aprovado'});
+
+INSERT INTO medias ({aluno: 'R005', disciplina: 'MAT', media_final: 9.8, situacao: 'aprovado'});
+INSERT INTO medias ({aluno: 'R005', disciplina: 'PORT', media_final: 9.3, situacao: 'aprovado'});
+INSERT INTO medias ({aluno: 'R005', disciplina: 'CIEN', media_final: 9.3, situacao: 'aprovado'});
+
+# Consultas
+FIND alunos;
+FIND disciplinas;
+FIND notas;
+FIND medias;

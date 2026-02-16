@@ -1,0 +1,414 @@
+-- ============================================================
+-- GESTÃO DE ESTOQUE - MQL
+-- Sistema de Gerenciamento de Estoque v1.0
+-- ============================================================
+
+-- ============================================================
+-- 1. INICIALIZAÇÃO DO BANCO DE DADOS
+-- ============================================================
+
+INIT DATABASE gestao_estoque;
+USE gestao_estoque;
+
+-- ============================================================
+-- 2. CRIAÇÃO DAS COLEÇÕES (TABELAS)
+-- ============================================================
+
+-- Produtos: Cadastro principal de itens
+CREATE COLLECTION produtos;
+
+-- Categorias: Classificação de produtos
+CREATE COLLECTION categorias;
+
+-- Fornecedores: Cadastro de fornecedores
+CREATE COLLECTION fornecedores;
+
+-- Movimentações: Histórico de entrada/saída
+CREATE COLLECTION movimentacoes;
+
+-- Alertas: Notificações de estoque baixo
+CREATE COLLECTION alertas;
+
+-- Usuários: Controle de acesso
+CREATE COLLECTION usuarios;
+
+-- Vendas: Registro de vendas
+CREATE COLLECTION vendas;
+
+-- ============================================================
+-- 3. CRIAÇÃO DE ÍNDICES
+-- ============================================================
+
+-- Índices para produtos
+CREATE INDEX idx_produtos_codigo ON produtos (codigo) HASH UNIQUE;
+CREATE INDEX idx_produtos_categoria ON produtos (categoria_id) HASH;
+CREATE INDEX idx_produtos_nome ON produtos (nome) INVERTED;
+CREATE INDEX idx_produtos_ativo ON produtos (ativo) HASH;
+
+-- Índices para categorias
+CREATE INDEX idx_categorias_nome ON categorias (nome) HASH UNIQUE;
+
+-- Índices para fornecedores
+CREATE INDEX idx_fornecedores_cnpj ON fornecedores (cnpj) HASH UNIQUE;
+CREATE INDEX idx_fornecedores_nome ON fornecedores (nome) INVERTED;
+
+-- Índices para movimentações
+CREATE INDEX idx_movimentacoes_produto ON movimentacoes (produto_id) HASH;
+CREATE INDEX idx_movimentacoes_data ON movimentacoes (data) BTREE;
+CREATE INDEX idx_movimentacoes_tipo ON movimentacoes (tipo) HASH;
+
+-- Índices para vendas
+CREATE INDEX idx_vendas_data ON vendas (data) BTREE;
+CREATE INDEX idx_vendas_cliente ON vendas (cliente_id) HASH;
+
+-- ============================================================
+-- 4. POPULAÇÃO INICIAL - CATEGORIAS
+-- ============================================================
+
+INSERT INTO categorias {
+    id: uuid(),
+    nome: "Eletrônicos",
+    descricao: "Aparelhos eletrônicos e componentes",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO categorias {
+    id: uuid(),
+    nome: "Informática",
+    descricao: "Computadores, periféricos e acessórios",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO categorias {
+    id: uuid(),
+    nome: "Escritório",
+    descricao: "Materiais para escritório",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO categorias {
+    id: uuid(),
+    nome: "Móveis",
+    descricao: "Móveis e ergonomia",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO categorias {
+    id: uuid(),
+    nome: "Papelaria",
+    descricao: "Papéis, canetas e materiais escolares",
+    ativo: true,
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- 5. POPULAÇÃO INICIAL - FORNECEDORES
+-- ============================================================
+
+INSERT INTO fornecedores {
+    id: uuid(),
+    nome: "Tech Distribuidora Ltda",
+    cnpj: "12.345.678/0001-90",
+    email: "contato@techdistribuidora.com.br",
+    telefone: "(11) 3333-4444",
+    endereco: {
+        rua: "Av. Paulista",
+        numero: "1000",
+        cidade: "São Paulo",
+        estado: "SP",
+        cep: "01310-100"
+    },
+    contato: "João Silva",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO fornecedores {
+    id: uuid(),
+    nome: "Fornecedora Office Brasil",
+    cnpj: "23.456.789/0001-01",
+    email: "vendas@officebrasil.com.br",
+    telefone: "(21) 2222-3333",
+    endereco: {
+        rua: "Av. Rio Branco",
+        numero: "50",
+        cidade: "Rio de Janeiro",
+        estado: "RJ",
+        cep: "20090-003"
+    },
+    contato: "Maria Santos",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO fornecedores {
+    id: uuid(),
+    nome: "Papel & Cia Ltda",
+    cnpj: "34.567.890/0001-12",
+    email: "comercial@papelcia.com.br",
+    telefone: (41) 4444-5555,
+    endereco: {
+        rua: "Av. XV de Novembro",
+        numero: "200",
+        cidade: "Curitiba",
+        estado: "PR",
+        cep: "80020-300"
+    },
+    contato: "Pedro Oliveira",
+    ativo: true,
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- 6. POPULAÇÃO INICIAL - PRODUTOS
+-- ============================================================
+
+-- Eletrônicos
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "ELEC001",
+    nome: "Notebook Dell Inspiron 15",
+    descricao: "Notebook Dell Inspiron 15 3000, Intel Core i5, 8GB RAM, 256GB SSD",
+    categoria_id: "cat_informatica",
+    categoria_nome: "Informática",
+    fornecedor_id: "forn_tech",
+    fornecedor_nome: "Tech Distribuidora Ltda",
+    preco_custo: 2800.00,
+    preco_venda: 3499.00,
+    unidade: "un",
+    quantidade_estoque: 15,
+    quantidade_minima: 5,
+    quantidade_maxima: 50,
+    localizacao: "A-01-01",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "ELEC002",
+    nome: "Mouse Wireless Logitech M90",
+    descricao: "Mouse sem fio Logitech M90, USB, optico",
+    categoria_id: "cat_informatica",
+    categoria_nome: "Informática",
+    fornecedor_id: "forn_tech",
+    fornecedor_nome: "Tech Distribuidora Ltda",
+    preco_custo: 25.00,
+    preco_venda: 49.90,
+    unidade: "un",
+    quantidade_estoque: 150,
+    quantidade_minima: 20,
+    quantidade_maxima: 500,
+    localizacao: "A-01-02",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "ELEC003",
+    nome: "Teclado Mecânico HyperX",
+    descricao: "Teclado gamer HyperX Alloy Origins, switches vermelhos",
+    categoria_id: "cat_informatica",
+    categoria_nome: "Informática",
+    fornecedor_id: "forn_tech",
+    fornecedor_nome: "Tech Distribuidora Ltda",
+    preco_custo: 180.00,
+    preco_venda: 299.00,
+    unidade: "un",
+    quantidade_estoque: 25,
+    quantidade_minima: 10,
+    quantidade_maxima: 100,
+    localizacao: "A-01-03",
+    ativo: true,
+    created_at: timestamp()
+};
+
+-- Escritório
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "ESCR001",
+    nome: "Cadeira Ergonomica Executive",
+    descricao: "Cadeira giratória com apoio lombar, regulagem de altura",
+    categoria_id: "cat_moveis",
+    categoria_nome: "Móveis",
+    fornecedor_id: "forn_office",
+    fornecedor_nome: "Fornecedora Office Brasil",
+    preco_custo: 350.00,
+    preco_venda: 599.00,
+    unidade: "un",
+    quantidade_estoque: 8,
+    quantidade_minima: 3,
+    quantidade_maxima: 30,
+    localizacao: "B-02-01",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "ESCR002",
+    nome: "Mesa Retangular 1,20m",
+    descricao: "Mesa retangular em MDP, 120x60x74cm",
+    categoria_id: "cat_moveis",
+    categoria_nome: "Móveis",
+    fornecedor_id: "forn_office",
+    fornecedor_nome: "Fornecedora Office Brasil",
+    preco_custo: 180.00,
+    preco_venda: 299.00,
+    unidade: "un",
+    quantidade_estoque: 12,
+    quantidade_minima: 5,
+    quantidade_maxima: 40,
+    localizacao: "B-02-02",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "ESCR003",
+    nome: "Monitor LED 24 Polegadas",
+    descricao: "Monitor LED 24 Full HD, HDMI/VGA, 75Hz",
+    categoria_id: "cat_eletronicos",
+    categoria_nome: "Eletrônicos",
+    fornecedor_id: "forn_tech",
+    fornecedor_nome: "Tech Distribuidora Ltda",
+    preco_custo: 450.00,
+    preco_venda: 699.00,
+    unidade: "un",
+    quantidade_estoque: 3,
+    quantidade_minima: 5,
+    quantidade_maxima: 30,
+    localizacao: "A-02-01",
+    ativo: true,
+    created_at: timestamp()
+};
+
+-- Papelaria
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "PAPEL001",
+    nome: "Resma Papel A4 500 folhas",
+    descricao: "Papel sulfite A4 75g, 500 folhas, marca Líder",
+    categoria_id: "cat_papelaria",
+    categoria_nome: "Papelaria",
+    fornecedor_id: "forn_papel",
+    fornecedor_nome: "Papel & Cia Ltda",
+    preco_custo: 15.00,
+    preco_venda: 24.90,
+    unidade: "resma",
+    quantidade_estoque: 200,
+    quantidade_minima: 50,
+    quantidade_maxima: 1000,
+    localizacao: "C-01-01",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "PAPEL002",
+    nome: "Caneta Esferográfica Kit 50 cores",
+    descricao: "Caneta esferográfica azul, kit com 50 unidades",
+    categoria_id: "cat_papelaria",
+    categoria_nome: "Papelaria",
+    fornecedor_id: "forn_papel",
+    fornecedor_nome: "Papel & Cia Ltda",
+    preco_custo: 25.00,
+    preco_venda: 45.00,
+    unidade: "kit",
+    quantidade_estoque: 80,
+    quantidade_minima: 20,
+    quantidade_maxima: 200,
+    localizacao: "C-01-02",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "PAPEL003",
+    nome: "Caderno Universitario 200 folhas",
+    descricao: "Caderno universitário capa dura, 200 folhas, espiral",
+    categoria_id: "cat_papelaria",
+    categoria_nome: "Papelaria",
+    fornecedor_id: "forn_papel",
+    fornecedor_nome: "Papel & Cia Ltda",
+    preco_custo: 8.00,
+    preco_venda: 15.90,
+    unidade: "un",
+    quantidade_estoque: 300,
+    quantidade_minima: 50,
+    quantidade_maxima: 500,
+    localizacao: "C-01-03",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "PAPEL004",
+    nome: "Grampeador Médio 30 folhas",
+    descricao: "Grampeador médio, capacidade para 30 folhas",
+    categoria_id: "cat_papelaria",
+    categoria_nome: "Papelaria",
+    fornecedor_id: "forn_office",
+    fornecedor_nome: "Fornecedora Office Brasil",
+    preco_custo: 12.00,
+    preco_venda: 24.90,
+    unidade: "un",
+    quantidade_estoque: 45,
+    quantidade_minima: 15,
+    quantidade_maxima: 100,
+    localizacao: "C-01-04",
+    ativo: true,
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- 7. CRIAÇÃO DE USUÁRIOS DO SISTEMA
+-- ============================================================
+
+INSERT INTO usuarios {
+    id: uuid(),
+    username: "admin",
+    password: "admin123",
+    nome: "Administrador do Sistema",
+    email: "admin@estoque.com.br",
+    role: "admin",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO usuarios {
+    id: uuid(),
+    username: "estoquista",
+    password: "estoque123",
+    nome: "João do Estoque",
+    email: "joao@estoque.com.br",
+    role: "estoquista",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO usuarios {
+    id: uuid(),
+    username: "vendedor",
+    password: "venda123",
+    nome: "Maria Vendas",
+    email: "maria@estoque.com.br",
+    role: "vendedor",
+    ativo: true,
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- FIM DO SCRIPT DE INICIALIZAÇÃO
+-- ============================================================
+
+SELECT "Banco de dados Gestao Estoque inicializado com sucesso!" AS mensagem;

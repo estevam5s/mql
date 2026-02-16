@@ -1,0 +1,5 @@
+USE gestao_estoque
+FIND categorias
+FIND fornecedores
+FIND produtos
+FIND movimentacoes

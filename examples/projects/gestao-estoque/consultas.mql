@@ -1,0 +1,175 @@
+-- ============================================================
+-- CONSULTAS E RELATÓRIOS
+-- Sistema de Gestão de Estoque
+-- ============================================================
+
+USE gestao_estoque;
+
+-- ============================================================
+-- 1. CONSULTAS DE PRODUTOS
+-- ============================================================
+
+--.Listar todos os produtos ativos
+FIND produtos
+WHERE ativo = true
+SELECT id, codigo, nome, preco_venda, quantidade_estoque, quantidade_minima;
+
+-- Listar produtos com estoque baixo
+FIND produtos
+WHERE quantidade_estoque <= quantidade_minima
+SELECT codigo, nome, quantidade_estoque, quantidade_minima;
+
+-- Listar produtos por categoria
+FIND produtos
+WHERE categoria_nome = "Informática"
+SELECT codigo, nome, quantidade_estoque, preco_venda;
+
+-- Buscar produto por código
+FIND produtos
+WHERE codigo = "ELEC001"
+SELECT nome, descricao, preco_custo, preco_venda, quantidade_estoque;
+
+-- Produtos mais caros
+FIND produtos
+WHERE ativo = true
+SELECT codigo, nome, preco_venda
+ORDER BY preco_venda DESC
+LIMIT 10;
+
+-- ============================================================
+-- 2. RELATÓRIO DE ESTOQUE ATUAL
+-- ============================================================
+
+-- Estoque geral com valor
+FIND produtos
+WHERE ativo = true
+SELECT 
+    codigo,
+    nome,
+    quantidade_estoque,
+    preco_custo,
+    (quantidade_estoque * preco_custo) AS valor_custo,
+    preco_venda,
+    (quantidade_estoque * preco_venda) AS valor_venda;
+
+-- ============================================================
+-- 3. CONSULTAS DE MOVIMENTAÇÃO
+-- ============================================================
+
+-- Todas as entradas do mês
+FIND movimentacoes
+WHERE tipo = "entrada"
+SELECT 
+    produto_nome,
+    operacao,
+    quantidade,
+    preco_unitario,
+    valor_total,
+    nota_fiscal,
+    data;
+
+-- Todas as saídas do mês
+FIND movimentacoes
+WHERE tipo = "saida"
+SELECT 
+    produto_nome,
+    operacao,
+    quantidade,
+    preco_unitario,
+    valor_total,
+    nota_fiscal,
+    data;
+
+-- Movimentações por produto
+FIND movimentacoes
+WHERE produto_codigo = "ELEC001"
+SELECT tipo, operacao, quantidade, valor_total, data;
+
+-- ============================================================
+-- 4. RELATÓRIOS FINANCEIROS
+-- ============================================================
+
+-- Total de entradas (compras do período)
+FIND movimentacoes
+WHERE tipo = "entrada" AND operacao = "compra"
+SELECT 
+    SUM(valor_total) AS total_compras;
+
+-- Total de saídas (vendas do período)
+FIND movimentacoes
+WHERE tipo = "saida" AND operacao = "venda"
+SELECT 
+    SUM(valor_total) AS total_vendas;
+
+-- Lucro bruto (vendas - custo)
+FIND movimentacoes
+WHERE operacao = "venda"
+SELECT 
+    SUM(valor_total) AS receita_vendas;
+
+-- ============================================================
+-- 5. CONSULTAS DE FORNECEDORES
+-- ============================================================
+
+-- Listar fornecedores ativos
+FIND fornecedores
+WHERE ativo = true
+SELECT nome, cnpj, email, telefone, contato;
+
+-- Produtos por fornecedor
+FIND produtos
+WHERE fornecedor_nome = "Tech Distribuidora Ltda"
+SELECT codigo, nome, quantidade_estoque;
+
+-- ============================================================
+-- 6. ALERTAS E NOTIFICAÇÕES
+-- ============================================================
+
+-- Produtos abaixo do mínimo
+FIND produtos
+WHERE quantidade_estoque < quantidade_minima
+SELECT 
+    codigo,
+    nome,
+    quantidade_estoque,
+    quantidade_minima,
+    (quantidade_minima - quantidade_estoque) AS faltan;
+
+-- Produtos sem estoque
+FIND produtos
+WHERE quantidade_estoque = 0
+SELECT codigo, nome, fornecedor_nome;
+
+-- ============================================================
+-- 7. RELATÓRIO DE GIRO DE ESTOQUE
+-- ============================================================
+
+-- Produtos com maior saída
+FIND movimentacoes
+WHERE tipo = "saida"
+SELECT 
+    produto_codigo,
+    produto_nome,
+    SUM(quantidade) AS total_vendido
+LIMIT 10;
+
+-- Produtos sem movimento
+-- (produtos que não têm movimentação nos últimos 30 dias)
+
+-- ============================================================
+-- 8. CATEGORIAS
+-- ============================================================
+
+-- Listar categorias
+FIND categorias
+WHERE ativo = true
+SELECT nome, descricao;
+
+-- Contagem de produtos por categoria
+FIND produtos
+WHERE ativo = true
+SELECT categoria_nome, COUNT(*) AS total_produtos;
+
+-- ============================================================
+-- FIM DAS CONSULTAS
+-- ============================================================

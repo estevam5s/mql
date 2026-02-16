@@ -1,0 +1,85 @@
+# Script MQL - Sistema de Gerenciamento de Faculdade
+# ==================================================
+# Este script cria um banco de dados para gerenciamento
+# de alunos, cursos, disciplinas e matrículas
+
+# Inicializar banco de dados
+INIT DATABASE faculdade;
+
+# Selecionar banco
+USE faculdade;
+
+# Criar collections
+CREATE COLLECTION alunos;
+CREATE COLLECTION cursos;
+CREATE COLLECTION disciplinas;
+CREATE COLLECTION matriculas;
+
+# ================================================
+# CURSOS
+# ================================================
+INSERT INTO cursos ({codigo: 'CC', nome: 'Ciência da Computação', duracao: 8, turno: 'Matutino'});
+INSERT INTO cursos ({codigo: 'EC', nome: 'Engenharia Civil', duracao: 10, turno: 'Integral'});
+INSERT INTO cursos ({codigo: 'AD', nome: 'Administração', duracao: 8, turno: 'Noturno'});
+INSERT INTO cursos ({codigo: 'RH', nome: 'Recursos Humanos', duracao: 6, turno: 'Noturno'});
+INSERT INTO cursos ({codigo: 'ME', nome: 'Medicina', duracao: 12, turno: 'Integral'});
+
+# ================================================
+# DISCIPLINAS
+# ================================================
+INSERT INTO disciplinas ({codigo: 'CC001', nome: 'Introdução à Programação', creditos: 4, semestre: 1});
+INSERT INTO disciplinas ({codigo: 'CC002', nome: 'Estrutura de Dados', creditos: 4, semestre: 2});
+INSERT INTO disciplinas ({codigo: 'CC003', nome: 'Banco de Dados', creditos: 4, semestre: 3});
+INSERT INTO disciplinas ({codigo: 'CC004', nome: 'Algoritmos', creditos: 4, semestre: 2});
+INSERT INTO disciplinas ({codigo: 'EC001', nome: 'Cálculo I', creditos: 4, semestre: 1});
+INSERT INTO disciplines ({codigo: 'EC002', nome: 'Física I', creditos: 4, semestre: 1});
+INSERT INTO disciplinas ({codigo: 'AD001', nome: 'Introdução à Administração', creditos: 4, semestre: 1});
+INSERT INTO disciplinas ({codigo: 'RH001', nome: 'Psicologia Organizacional', creditos: 4, semestre: 1});
+
+# ================================================
+# ALUNOS
+# ================================================
+INSERT INTO alunos ({matricula: '2024001', nome: 'João Silva Santos', cpf: '12345678901', email: 'joao.silva@email.com', telefone: '11999990001', data_nascimento: '2000-05-15', endereco: {rua: 'Av. Paulista', numero: '100', cidade: 'São Paulo', estado: 'SP'}, curso: 'CC', status: 'ativo'});
+
+INSERT INTO alunos ({matricula: '2024002', nome: 'Maria Oliveira Souza', cpf: '23456789012', email: 'maria.oliveira@email.com', telefone: '11999990002', data_nascimento: '2001-03-20', endereco: {rua: 'Rua Augusta', numero: '500', cidade: 'São Paulo', estado: 'SP'}, curso: 'CC', status: 'ativo'});
+
+INSERT INTO alunos ({matricula: '2024003', nome: 'Pedro Costa Lima', cpf: '34567890123', email: 'pedro.costa@email.com', telefone: '11999990003', data_nascimento: '1999-11-10', endereco: {rua: 'Av. Brasil', numero: '200', cidade: 'Rio de Janeiro', estado: 'RJ'}, curso: 'EC', status: 'ativo'});
+
+INSERT INTO alunos ({matricula: '2024004', nome: 'Ana Paula Rodrigues', cpf: '45678901234', email: 'ana.rodrigues@email.com', telefone: '11999990004', data_nascimento: '2002-07-25', endereco: {rua: 'Rua das Flores', numero: '80', cidade: 'Campinas', estado: 'SP'}, curso: 'AD', status: 'ativo'});
+
+INSERT INTO alunos ({matricula: '2024005', nome: 'Carlos Eduardo Ferreira', cpf: '56789012345', email: 'carlos.ferreira@email.com', telefone: '11999990005', data_nascimento: '2000-01-30', endereco: {rua: 'Av. Ipiranga', numero: '1000', cidade: 'São Paulo', estado: 'SP'}, curso: 'CC', status: 'ativo'});
+
+INSERT INTO alunos ({matricula: '2024006', nome: 'Juliana Martins', cpf: '67890123456', email: 'juliana.martins@email.com', telefone: '11999990006', data_nascimento: '2001-09-12', endereco: {rua: 'Rua dos Bobos', numero: '0', cidade: 'São Paulo', estado: 'SP'}, curso: 'RH', status: 'ativo'});
+
+INSERT INTO alunos ({matricula: '2024007', nome: 'Ricardo Almeida', cpf: '78901234567', email: 'ricardo.almeida@email.com', telefone: '11999990007', data_nascimento: '1998-04-05', endereco: {rua: 'Av. Paulista', numero: '2000', cidade: 'São Paulo', estado: 'SP'}, curso: 'ME', status: 'ativo'});
+
+INSERT INTO alunos ({matricula: '2024008', nome: 'Fernanda Souza', cpf: '89012345678', email: 'fernanda.souza@email.com', telefone: '11999990008', data_nascimento: '2002-12-18', endereco: {rua: 'Rua Vergueiro', numero: '500', cidade: 'São Paulo', estado: 'SP'}, curso: 'CC', status: 'trancado'});
+
+# ================================================
+# MATRÍCULAS
+# ================================================
+INSERT INTO matriculas ({aluno: '2024001', disciplina: 'CC001', ano: 2024, semestre: 1, nota1: 8.5, nota2: 9.0, nota3: 8.0, falta: 2, situacao: 'aprovado'});
+
+INSERT INTO matriculas ({aluno: '2024001', disciplina: 'CC002', ano: 2024, semestre: 1, nota1: 7.0, nota2: 8.0, nota3: 7.5, falta: 4, situacao: 'aprovado'});
+
+INSERT INTO matriculas ({aluno: '2024002', disciplina: 'CC001', ano: 2024, semestre: 1, nota1: 9.0, nota2: 9.5, nota3: 10.0, falta: 1, situacao: 'aprovado'});
+
+INSERT INTO matriculas ({aluno: '2024002', disciplina: 'CC002', ano: 2024, semestre: 1, nota1: 8.0, nota2: 8.5, nota3: 9.0, falta: 3, situacao: 'aprovado'});
+
+INSERT INTO matriculas ({aluno: '2024003', disciplina: 'EC001', ano: 2024, semestre: 1, nota1: 6.0, nota2: 7.0, nota3: 6.5, falta: 8, situacao: 'aprovado'});
+
+INSERT INTO matriculas ({aluno: '2024003', disciplina: 'EC002', ano: 2024, semestre: 1, nota1: 5.5, nota2: 6.0, nota3: 5.0, falta: 10, situacao: 'reprovado'});
+
+INSERT INTO matriculas ({aluno: '2024004', disciplina: 'AD001', ano: 2024, semestre: 1, nota1: 8.0, nota2: 8.0, nota3: 8.5, falta: 2, situacao: 'aprovado'});
+
+INSERT INTO matriculas ({aluno: '2024005', disciplina: 'CC001', ano: 2024, semestre: 1, nota1: 7.5, nota2: 8.0, nota3: 7.0, falta: 5, situacao: 'aprovado'});
+
+INSERT INTO matriculas ({aluno: '2024005', disciplina: 'CC003', ano: 2024, semestre: 1, nota1: 9.0, nota2: 9.0, nota3: 9.5, falta: 0, situacao: 'aprovado'});
+
+INSERT INTO matriculas ({aluno: '2024006', disciplina: 'RH001', ano: 2024, semestre: 1, nota1: 8.5, nota2: 9.0, nota3: 8.0, falta: 1, situacao: 'aprovado'});
+
+# Consultas
+FIND cursos;
+FIND disciplinas;
+FIND alunos;
+FIND matriculas;

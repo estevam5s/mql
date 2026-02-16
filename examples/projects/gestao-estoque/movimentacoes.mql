@@ -1,0 +1,267 @@
+-- ============================================================
+-- MOVIMENTAÇÕES DE ESTOQUE
+-- Entradas (Compras) e Saídas (Vendas)
+-- ============================================================
+
+USE gestao_estoque;
+
+-- ============================================================
+-- 1. ENTRADAS DE MERCADORIAS (COMPRAS)
+-- ============================================================
+
+-- Compra de notebooks (estoque estava em 15, compramos mais 10)
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_001",
+    produto_codigo: "ELEC001",
+    produto_nome: "Notebook Dell Inspiron 15",
+    tipo: "entrada",
+    operacao: "compra",
+    quantidade: 10,
+    preco_unitario: 2800.00,
+    valor_total: 28000.00,
+    fornecedor_nome: "Tech Distribuidora Ltda",
+    nota_fiscal: "NF-001234",
+    data: timestamp(),
+    observacao: "Compra mensal de notebooks",
+    usuario: "estoquista",
+    created_at: timestamp()
+};
+
+-- Compra de mouses
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_002",
+    produto_codigo: "ELEC002",
+    produto_nome: "Mouse Wireless Logitech M90",
+    tipo: "entrada",
+    operacao: "compra",
+    quantidade: 100,
+    preco_unitario: 25.00,
+    valor_total: 2500.00,
+    fornecedor_nome: "Tech Distribuidora Ltda",
+    nota_fiscal: "NF-001235",
+    data: timestamp(),
+    observacao: "Reposição de estoque",
+    usuario: "estoquista",
+    created_at: timestamp()
+};
+
+-- Compra de cadeiras
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_003",
+    produto_codigo: "ESCR001",
+    produto_nome: "Cadeira Ergonomica Executive",
+    tipo: "entrada",
+    operacao: "compra",
+    quantidade: 20,
+    preco_unitario: 350.00,
+    valor_total: 7000.00,
+    fornecedor_nome: "Fornecedora Office Brasil",
+    nota_fiscal: "NF-001236",
+    data: timestamp(),
+    observacao: "Compra para reposição",
+    usuario: "estoquista",
+    created_at: timestamp()
+};
+
+-- Compra de papéis
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_004",
+    produto_codigo: "PAPEL001",
+    produto_nome: "Resma Papel A4 500 folhas",
+    tipo: "entrada",
+    operacao: "compra",
+    quantidade: 500,
+    preco_unitario: 15.00,
+    valor_total: 7500.00,
+    fornecedor_nome: "Papel & Cia Ltda",
+    nota_fiscal: "NF-001237",
+    data: timestamp(),
+    observacao: "Compra mensal de papéis",
+    usuario: "estoquista",
+    created_at: timestamp()
+};
+
+-- Compra de monitores (estoque baixo - compra emergencial)
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_005",
+    produto_codigo: "ESCR003",
+    produto_nome: "Monitor LED 24 Polegadas",
+    tipo: "entrada",
+    operacao: "compra",
+    quantidade: 15,
+    preco_unitario: 450.00,
+    valor_total: 6750.00,
+    fornecedor_nome: "Tech Distribuidora Ltda",
+    nota_fiscal: "NF-001238",
+    data: timestamp(),
+    observacao: "Reposição emergencial - estoque baixo",
+    usuario: "estoquista",
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- 2. SAÍDAS DE MERCADORIAS (VENDAS)
+-- ============================================================
+
+-- Venda de notebook
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_001",
+    produto_codigo: "ELEC001",
+    produto_nome: "Notebook Dell Inspiron 15",
+    tipo: "saida",
+    operacao: "venda",
+    quantidade: 2,
+    preco_unitario: 3499.00,
+    valor_total: 6998.00,
+    cliente: "Empresa ABC Ltda",
+    nota_fiscal: "NF-5001",
+    data: timestamp(),
+    observacao: "Venda para empresa",
+    usuario: "vendedor",
+    created_at: timestamp()
+};
+
+-- Venda de mouses (kit)
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_002",
+    produto_codigo: "ELEC002",
+    produto_nome: "Mouse Wireless Logitech M90",
+    tipo: "saida",
+    operacao: "venda",
+    quantidade: 30,
+    preco_unitario: 49.90,
+    valor_total: 1497.00,
+    cliente: "Diversos",
+    nota_fiscal: "NF-5002",
+    data: timestamp(),
+    observacao: "Venda atacada",
+    usuario: "vendedor",
+    created_at: timestamp()
+};
+
+-- Venda de cadeira
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_003",
+    produto_codigo: "ESCR001",
+    produto_nome: "Cadeira Ergonomica Executive",
+    tipo: "saida",
+    operacao: "venda",
+    quantidade: 5,
+    preco_unitario: 599.00,
+    valor_total: 2995.00,
+    cliente: "Escritório Silva ME",
+    nota_fiscal: "NF-5003",
+    data: timestamp(),
+    observacao: "Equipamento para novo funcionário",
+    usuario: "vendedor",
+    created_at: timestamp()
+};
+
+-- Venda de papéis
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_004",
+    produto_codigo: "PAPEL001",
+    produto_nome: "Resma Papel A4 500 folhas",
+    tipo: "saida",
+    operacao: "venda",
+    quantidade: 100,
+    preco_unitario: 24.90,
+    valor_total: 2490.00,
+    cliente: "Papelaria Central",
+    nota_fiscal: "NF-5004",
+    data: timestamp(),
+    observacao: "Revenda",
+    usuario: "vendedor",
+    created_at: timestamp()
+};
+
+-- Venda de monitores
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_005",
+    produto_codigo: "ESCR003",
+    produto_nome: "Monitor LED 24 Polegadas",
+    tipo: "saida",
+    operacao: "venda",
+    quantidade: 8,
+    preco_unitario: 699.00,
+    valor_total: 5592.00,
+    cliente: "Tech Solutions",
+    nota_fiscal: "NF-5005",
+    data: timestamp(),
+    observacao: "Upgrade de estações",
+    usuario: "vendedor",
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- 3. OUTRAS MOVIMENTAÇÕES
+-- ============================================================
+
+-- Devolução de cliente
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_002",
+    produto_codigo: "ELEC002",
+    produto_nome: "Mouse Wireless Logitech M90",
+    tipo: "entrada",
+    operacao: "devolucao",
+    quantidade: 3,
+    preco_unitario: 49.90,
+    valor_total: 149.70,
+    cliente: "Cliente João Silva",
+    nota_fiscal: "DEV-001",
+    data: timestamp(),
+    observacao: "Defeito no produto",
+    usuario: "vendedor",
+    created_at: timestamp()
+};
+
+-- Perda/Avaria
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_007",
+    produto_codigo: "PAPEL002",
+    produto_nome: "Caneta Esferográfica Kit 50 cores",
+    tipo: "saida",
+    operacao: "perda",
+    quantidade: 5,
+    preco_unitario: 45.00,
+    valor_total: 225.00,
+    data: timestamp(),
+    observacao: "Produto danificado - avaria",
+    usuario: "estoquista",
+    created_at: timestamp()
+};
+
+-- Ajuste de inventario (retificação)
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_006",
+    produto_codigo: "PAPEL003",
+    produto_nome: "Caderno Universitario 200 folhas",
+    tipo: "entrada",
+    operacao: "ajuste",
+    quantidade: 50,
+    preco_unitario: 8.00,
+    valor_total: 400.00,
+    data: timestamp(),
+    observacao: "Acerto de inventario - diferença encontrada",
+    usuario: "estoquista",
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- FIM DAS MOVIMENTAÇÕES
+-- ============================================================
+
+SELECT "Movimentacoes registradas com sucesso!" AS mensagem;

@@ -1,0 +1,18 @@
+-- ============================================================
+-- PROJETO BIBLIOTECA - MQL
+-- Sistema de Gerenciamento de Biblioteca v1.0
+-- ============================================================
+
+-- Criar banco de dados
+INIT DATABASE biblioteca;
+USE biblioteca;
+
+-- Criar coleções
+CREATE COLLECTION livros;
+CREATE COLLECTION autores;
+CREATE COLLECTION usuarios;
+CREATE COLLECTION emprestimos;
+CREATE COLLECTION categorias;
+CREATE COLLECTION editoras;
+
+SELECT "Banco Biblioteca inicializado com sucesso!";

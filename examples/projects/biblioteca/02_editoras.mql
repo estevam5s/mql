@@ -1,0 +1,11 @@
+USE biblioteca;
+
+-- Inserir editoras
+INSERT INTO editoras { nome: "Companhia das Letras", cnpj: "12345678000101", telefone: "1133334444", email: "contato@companhia.com.br", cidade: "São Paulo" };
+INSERT INTO editoras { nome: "Editora Intrínseca", cnpj: "23456789000112", telefone: "2134445555", email: "vendas@intrinsseca.com.br", cidade: "Rio de Janeiro" };
+INSERT INTO editoras { nome: "Editora Saraiva", cnpj: "34567890100123", telefone: "1135556666", comercial@saraiva.com.br", cidade: "São Paulo" };
+INSERT INTO editoras { nome: "Editora Atlas", cnpj: "45678901200134", telefone: "4136667777", contato@atlas.com.br", cidade: "São Paulo" };
+INSERT INTO editoras { nome: "Editora Novatec", cnpj: "56789012300145", telefone: "1137778888", vendas@novatec.com.br", cidade: "São Paulo" };
+INSERT INTO editoras { nome: "Editora Pearson", cnpj: "67890123400156", telefone: "1155556666", info@pearson.com.br", cidade: "São Paulo" };
+
+SELECT "Editoras inseridas com sucesso!";

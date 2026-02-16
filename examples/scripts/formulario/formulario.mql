@@ -1,0 +1,132 @@
+# Script MQL - Sistema de Formulários
+# =====================================
+# Gerenciamento de formulários e respostas
+
+# Inicializar banco de dados
+INIT DATABASE formulario;
+
+# Selecionar banco
+USE formulario;
+
+# Criar collections
+CREATE COLLECTION formularios;
+CREATE COLLECTION perguntas;
+CREATE COLLECTION respostas;
+CREATE COLLECTION usuarios;
+
+# ================================================
+# FORMULÁRIOS
+# ================================================
+INSERT INTO formularios ({id: 1, titulo: 'Pesquisa de Satisfação', descricao: 'Avaliação dos serviços prestados', data_criacao: '2024-01-15', status: 'ativo', respostas: 0});
+INSERT INTO formularios ({id: 2, titulo: 'Cadastro de Cliente', descricao: 'Formulário de cadastro para novos clientes', data_criacao: '2024-02-01', status: 'ativo', respostas: 0});
+INSERT INTO formularioS ({id: 3, titulo: 'Avaliação de Produto', descricao: 'Pesquisa sobre qualidade do produto', data_criacao: '2024-02-10', status: 'ativo', respostas: 0});
+INSERT INTO formularios ({id: 4, titulo: 'Inscrição Evento', descricao: 'Formulário de inscrição para evento', data_criacao: '2024-03-01', status: 'encerrado', respostas: 0});
+INSERT INTO formularios ({id: 5, titulo: 'Sugestões e Reclamações', descricao: 'Canal de atendimento ao cliente', data_criacao: '2024-03-10', status: 'ativo', respostas: 0});
+
+# ================================================
+# PERGUNTAS
+# ================================================
+-- Perguntas do formulário 1 (Pesquisa de Satisfação)
+INSERT INTO perguntas ({formulario: 1, id: 1, texto: 'Qual é a sua idade?', tipo: 'numero', obrigatoria: true, ordem: 1});
+INSERT INTO perguntas ({formulario: 1, id: 2, texto: 'Gênero', tipo: 'opcao', obrigatoria: true, ordem: 2, opcoes: ['Masculino', 'Feminino', 'Outro', 'Prefiro não responder']});
+INSERT INTO perguntas ({formulario: 1, id: 3, texto: 'Como você avalia nosso atendimento?', tipo: 'escala', obrigatoria: true, ordem: 3, escala_min: 1, escala_max: 5});
+INSERT INTO perguntas ({formulario: 1, id: 4, texto: 'Você recomendaria nossos serviços?', tipo: 'opcao', obrigatoria: true, ordem: 4, opcoes: ['Sim', 'Não', 'Talvez']});
+INSERT INTO perguntas ({formulario: 1, id: 5, texto: 'Deixe seu comentário', tipo: 'texto', obrigatoria: false, ordem: 5});
+
+-- Perguntas do formulário 2 (Cadastro de Cliente)
+INSERT INTO perguntas ({formulario: 2, id: 1, texto: 'Nome completo', tipo: 'texto', obrigatoria: true, ordem: 1});
+INSERT INTO perguntas ({formulario: 2, id: 2, texto: 'CPF', tipo: 'texto', obrigatoria: true, ordem: 2});
+INSERT INTO perguntas ({formulario: 2, id: 3, texto: 'E-mail', tipo: 'email', obrigatoria: true, ordem: 3});
+INSERT INTO perguntas ({formulario: 2, id: 4, texto: 'Telefone', tipo: 'telefone', obrigatoria: true, ordem: 4});
+INSERT INTO perguntas ({formulario: 2, id: 5, texto: 'Endereço', tipo: 'texto', obrigatoria: true, ordem: 5});
+INSERT INTO perguntas ({formulario: 2, id: 6, texto: 'Cidade', tipo: 'texto', obrigatoria: true, ordem: 6});
+INSERT INTO perguntas ({formulario: 2, id: 7, texto: 'Estado', tipo: 'opcao', obrigatoria: true, ordem: 7, opcoes: ['SP', 'RJ', 'MG', 'RS', 'PR', 'BA', 'OUTRO']});
+INSERT INTO perguntas ({formulario: 2, id: 8, texto: 'Data de nascimento', tipo: 'data', obrigatoria: true, ordem: 8});
+INSERT INTO perguntas ({formulario: 2, id: 9, texto: 'Aceito receber comunicações', tipo: 'booleano', obrigatoria: true, ordem: 9});
+
+-- Perguntas do formulário 3 (Avaliação de Produto)
+INSERT INTO perguntas ({formulario: 3, id: 1, texto: 'Qual produto você avaliou?', tipo: 'texto', obrigatoria: true, ordem: 1});
+INSERT INTO perguntas ({formulario: 3, id: 2, texto: 'Qual nota você dá para a qualidade?', tipo: 'escala', obrigatoria: true, ordem: 2, escala_min: 1, escala_max: 10});
+INSERT INTO perguntas ({formulario: 3, id: 3, texto: 'O produto atendeu suas expectativas?', tipo: 'opcao', obrigatoria: true, ordem: 3, opcoes: ['Superou', 'Atendeu', 'Não atendeu']});
+INSERT INTO perguntas ({formulario: 3, id: 4, texto: 'Comentários adicionais', tipo: 'texto', obrigatoria: false, ordem: 4});
+
+-- Perguntas do formulário 5 (Sugestões)
+INSERT INTO perguntas ({formulario: 5, id: 1, texto: 'Seu nome', tipo: 'texto', obrigatoria: false, ordem: 1});
+INSERT INTO perguntas ({formulario: 5, id: 2, texto: 'Seu e-mail', tipo: 'email', obrigatoria: false, ordem: 2});
+INSERT INTO perguntas ({formulario: 5, id: 3, texto: 'Tipo de manifestação', tipo: 'opcao', obrigatoria: true, ordem: 3, opcoes: ['Sugestão', 'Reclamação', 'Elogio']});
+INSERT INTO perguntas ({formulario: 5, id: 4, texto: 'Descreva sua manifestação', tipo: 'texto', obrigatoria: true, ordem: 4});
+
+# ================================================
+# USUÁRIOS / RESPONDENTES
+# ================================================
+INSERT INTO usuarios ({id: 1, nome: 'João Silva', email: 'joao@email.com', ip: '192.168.1.10', data_cadastro: '2024-01-20'});
+INSERT INTO usuarios ({id: 2, nome: 'Maria Oliveira', email: 'maria@email.com', ip: '192.168.1.20', data_cadastro: '2024-02-05'});
+INSERT INTO usuarios ({id: 3, nome: 'Pedro Santos', email: 'pedro@email.com', ip: '192.168.1.30', data_cadastro: '2024-02-15'});
+INSERT INTO usuarios ({id: 4, nome: 'Ana Costa', email: 'ana@email.com', ip: '192.168.1.40', data_cadastro: '2024-03-01'});
+INSERT INTO usuarios ({id: 5, nome: 'Carlos Lima', email: 'carlos@email.com', ip: '192.168.1.50', data_cadastro: '2024-03-05'});
+
+# ================================================
+# RESPOSTAS
+# ================================================
+-- Respostas do formulário 1 (Pesquisa Satisfação)
+INSERT INTO respostas ({formulario: 1, usuario: 1, pergunta: 1, resposta: 35});
+INSERT INTO respostas ({formulario: 1, usuario: 1, pergunta: 2, resposta: 'Masculino'});
+INSERT INTO respostas ({formulario: 1, usuario: 1, pergunta: 3, resposta: 5});
+INSERT INTO respostas ({formulario: 1, usuario: 1, pergunta: 4, resposta: 'Sim'});
+INSERT INTO respostas ({formulario: 1, usuario: 1, pergunta: 5, resposta: 'Excelente atendimento!'});
+
+INSERT INTO respostas ({formulario: 1, usuario: 2, pergunta: 1, resposta: 28});
+INSERT INTO respostas ({formulario: 1, usuario: 2, pergunta: 2, resposta: 'Feminino'});
+INSERT INTO respostas ({formulario: 1, usuario: 2, pergunta: 3, resposta: 4});
+INSERT INTO respostas ({formulario: 1, usuario: 2, pergunta: 4, resposta: 'Sim'});
+INSERT INTO respostas ({formulario: 1, usuario: 2, pergunta: 5, resposta: 'Bom serviço, mas pode melhorar'});
+
+INSERT INTO respostas ({formulario: 1, usuario: 3, pergunta: 1, resposta: 42});
+INSERT INTO respostas ({formulario: 1, usuario: 3, pergunta: 2, resposta: 'Masculino'});
+INSERT INTO respostas ({formulario: 1, usuario: 3, pergunta: 3, resposta: 3});
+INSERT INTO respostas ({formulario: 1, usuario: 3, pergunta: 4, resposta: 'Talvez'});
+INSERT INTO respostas ({formulario: 1, usuario: 3, pergunta: 5, resposta: null});
+
+-- Respostas do formulário 2 (Cadastro)
+INSERT INTO respostas ({formulario: 2, usuario: 4, pergunta: 1, resposta: 'Ana Costa'});
+INSERT INTO respostas ({formulario: 2, usuario: 4, pergunta: 2, resposta: '12345678900'});
+INSERT INTO respostas ({formulario: 2, usuario: 4, pergunta: 3, resposta: 'ana@email.com'});
+INSERT INTO respostas ({formulario: 2, usuario: 4, pergunta: 4, resposta: '11988887777'});
+INSERT INTO respostas ({formulario: 2, usuario: 4, pergunta: 5, resposta: 'Av. Paulista, 100'});
+INSERT INTO respostas ({formulario: 2, usuario: 4, pergunta: 6, resposta: 'São Paulo'});
+INSERT INTO respostas ({formulario: 2, usuario: 4, pergunta: 7, resposta: 'SP'});
+INSERT INTO respostas ({formulario: 2, usuario: 4, pergunta: 8, resposta: '1990-05-15'});
+INSERT INTO respostas ({formulario: 2, usuario: 4, pergunta: 9, resposta: true});
+
+INSERT INTO respostas ({formulario: 2, usuario: 5, pergunta: 1, resposta: 'Carlos Lima'});
+INSERT INTO respostas ({formulario: 2, usuario: 5, pergunta: 2, resposta: '98765432100'});
+INSERT INTO respostas ({formulario: 2, usuario: 5, pergunta: 3, resposta: 'carlos@email.com'});
+INSERT INTO respostas ({formulario: 2, usuario: 5, pergunta: 4, resposta: '11977778888'});
+INSERT INTO respostas ({formulario: 2, usuario: 5, pergunta: 5, resposta: 'Rua Augusta, 500'});
+INSERT INTO respostas ({formulario: 2, usuario: 5, pergunta: 6, resposta: 'São Paulo'});
+INSERT INTO respostas ({formulario: 2, usuario: 5, pergunta: 7, resposta: 'SP'});
+INSERT INTO respostas ({formulario: 2, usuario: 5, pergunta: 8, resposta: '1985-10-20'});
+INSERT INTO respostas ({formulario: 2, usuario: 5, pergunta: 9, resposta: true});
+
+-- Respostas do formulário 3 (Avaliação)
+INSERT INTO respostas ({formulario: 3, usuario: 1, pergunta: 1, resposta: 'Smartphone X'});
+INSERT INTO respostas ({formulario: 3, usuario: 1, pergunta: 2, resposta: 9});
+INSERT INTO respostas ({formulario: 3, usuario: 1, pergunta: 3, resposta: 'Superou'});
+INSERT INTO respostas ({formulario: 3, usuario: 1, pergunta: 4, resposta: 'Muito bom produto!'});
+
+INSERT INTO respostas ({formulario: 3, usuario: 2, pergunta: 1, resposta: 'Notebook Pro'});
+INSERT INTO respostas ({formulario: 3, usuario: 2, pergunta: 2, resposta: 7});
+INSERT INTO respostas ({formulario: 3, usuario: 2, pergunta: 3, resposta: 'Atendeu'});
+INSERT INTO respostas ({formulario: 3, usuario: 2, pergunta: 4, resposta: 'Bom, mas preço alto'});
+
+-- Respostas do formulário 5 (Sugestões)
+INSERT INTO respostas ({formulario: 5, usuario: 3, pergunta: 1, resposta: 'Pedro Santos'});
+INSERT INTO respostas ({formulario: 5, usuario: 3, pergunta: 2, resposta: 'pedro@email.com'});
+INSERT INTO respostas ({formulario: 5, usuario: 3, pergunta: 3, resposta: 'Sugestão'});
+INSERT INTO respostas ({formulario: 5, usuario: 3, pergunta: 4, resposta: 'Adicionar mais opções de pagamento'});
+
+# Consultas
+FIND formularios;
+FIND perguntas;
+FIND usuarios;
+FIND respostas;
