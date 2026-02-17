@@ -3,124 +3,283 @@ package optimizer
 import (
 	"fmt"
 	"strings"
+	"sync"
+
+	"github.com/mql/mql/internal/ast"
 )
 
+type QueryOptimizer struct {
+	mu           sync.RWMutex
+	indexTracker *IndexTracker
+	stats        *QueryStats
+}
+
+type IndexTracker struct {
+	mu      sync.RWMutex
+	indexes map[string]map[string][]string
+}
+
+type QueryStats struct {
+	mu           sync.RWMutex
+	collectionStats map[string]*CollectionStats
+}
+
+type CollectionStats struct {
+	DocumentCount int64
+	IndexSize     int64
+	LastUpdated   int64
+}
+
 type QueryPlan struct {
-	Operations []Operation
-	Cost       float64
+	Collection    string
+	Operations    []string
+	IndexUsed     string
+	EstimatedCost float64
+	IsSequential  bool
+	Optimizations []string
 }
 
-type Operation struct {
-	Type      string
-	Target    string
-	Condition string
-	Index     string
-}
-
-type Optimizer struct {
-	indexes map[string]map[string]bool
-}
-
-func NewOptimizer() *Optimizer {
-	return &Optimizer{
-		indexes: make(map[string]map[string]bool),
+func NewQueryOptimizer() *QueryOptimizer {
+	return &QueryOptimizer{
+		indexTracker: NewIndexTracker(),
+		stats:        NewQueryStats(),
 	}
 }
 
-func (o *Optimizer) RegisterIndex(collection, field string) {
-	if _, ok := o.indexes[collection]; !ok {
-		o.indexes[collection] = make(map[string]bool)
+func NewIndexTracker() *IndexTracker {
+	return &IndexTracker{
+		indexes: make(map[string]map[string][]string),
 	}
-	o.indexes[collection][field] = true
 }
 
-func (o *Optimizer) Optimize(query string) (*QueryPlan, error) {
+func NewQueryStats() *QueryStats {
+	return &QueryStats{
+		collectionStats: make(map[string]*CollectionStats),
+	}
+}
+
+func (o *QueryOptimizer) OptimizeFind(stmt *ast.FindStatement) *QueryPlan {
 	plan := &QueryPlan{
-		Operations: make([]Operation, 0),
+		Collection:    stmt.Collection.Value,
+		Operations:    []string{"SCAN"},
+		IndexUsed:     "",
+		EstimatedCost: 1.0,
+		IsSequential:  true,
+		Optimizations: []string{},
 	}
 
-	query = strings.TrimSpace(strings.ToUpper(query))
-
-	if strings.HasPrefix(query, "FIND") {
-		return o.optimizeFind(query, plan)
+	if stmt.Where == nil {
+		plan.Optimizations = append(plan.Optimizations, "Full collection scan (no filter)")
+		return plan
 	}
 
-	return plan, nil
+	plan.Operations = []string{"FILTER", "SCAN"}
+
+	field := o.extractFieldFromCondition(stmt.Where)
+	if field != "" {
+		indexName := o.indexTracker.FindIndex(stmt.Collection.Value, field)
+		if indexName != "" {
+			plan.IndexUsed = indexName
+			plan.Operations = []string{"INDEX_SEEK", "FETCH"}
+			plan.EstimatedCost = 0.1
+			plan.IsSequential = false
+			plan.Optimizations = append(plan.Optimizations, 
+				fmt.Sprintf("Using index '%s' on field '%s'", indexName, field))
+		} else {
+			plan.Optimizations = append(plan.Optimizations, 
+				fmt.Sprintf("No index found for field '%s', using sequential scan", field))
+		}
+	}
+
+	if stmt.Limit != nil {
+		plan.Optimizations = append(plan.Optimizations, 
+			fmt.Sprintf("Limit: %d documents", stmt.Limit.Value))
+	}
+
+	return plan
 }
 
-func (o *Optimizer) optimizeFind(query string, plan *QueryPlan) (*QueryPlan, error) {
-	parts := strings.Split(query, " ")
-	if len(parts) < 2 {
-		return plan, fmt.Errorf("invalid FIND query")
+func (o *QueryOptimizer) OptimizeInsert(stmt *ast.InsertStatement) *QueryPlan {
+	plan := &QueryPlan{
+		Collection:    stmt.Collection.Value,
+		Operations:    []string{"INSERT"},
+		IndexUsed:     "",
+		EstimatedCost: float64(len(stmt.Documents)),
+		IsSequential:  false,
+		Optimizations: []string{},
 	}
 
-	collection := parts[1]
-	op := Operation{Type: "SCAN", Target: collection}
+	hasUniqueIndex := o.indexTracker.HasUniqueIndex(stmt.Collection.Value)
+	if hasUniqueIndex {
+		plan.Optimizations = append(plan.Optimizations, "Unique index check required")
+		plan.EstimatedCost += 0.5
+	}
 
-	if idx := strings.Index(query, "WHERE"); idx != -1 {
-		whereClause := query[idx+5:]
-		op.Type = "INDEX_SCAN"
-		
-		if fields, ok := o.indexes[collection]; ok {
-			for field := range fields {
-				if strings.Contains(whereClause, field) {
-					op.Index = field
-					op.Type = "INDEX_SEEK"
-					break
+	plan.Optimizations = append(plan.Optimizations, 
+		fmt.Sprintf("Inserting %d documents", len(stmt.Documents)))
+
+	return plan
+}
+
+func (o *QueryOptimizer) OptimizeUpdate(stmt *ast.UpdateStatement) *QueryPlan {
+	plan := &QueryPlan{
+		Collection:    stmt.Collection.Value,
+		Operations:    []string{"UPDATE"},
+		IndexUsed:     "",
+		EstimatedCost: 1.0,
+		IsSequential:  true,
+		Optimizations: []string{},
+	}
+
+	if stmt.Where != nil {
+		field := o.extractFieldFromCondition(stmt.Where)
+		if field != "" {
+			indexName := o.indexTracker.FindIndex(stmt.Collection.Value, field)
+			if indexName != "" {
+				plan.IndexUsed = indexName
+				plan.Operations = []string{"INDEX_SEEK", "UPDATE"}
+				plan.EstimatedCost = 0.5
+				plan.IsSequential = false
+				plan.Optimizations = append(plan.Optimizations, 
+					fmt.Sprintf("Using index '%s' to find documents", indexName))
+			}
+		}
+	} else {
+		plan.Optimizations = append(plan.Optimizations, "Updating all documents (no filter)")
+	}
+
+	return plan
+}
+
+func (o *QueryOptimizer) OptimizeDelete(stmt *ast.DeleteStatement) *QueryPlan {
+	plan := &QueryPlan{
+		Collection:    stmt.Collection.Value,
+		Operations:    []string{"DELETE"},
+		IndexUsed:     "",
+		EstimatedCost: 1.0,
+		IsSequential:  true,
+		Optimizations: []string{},
+	}
+
+	if stmt.Where != nil {
+		field := o.extractFieldFromCondition(stmt.Where)
+		if field != "" {
+			indexName := o.indexTracker.FindIndex(stmt.Collection.Value, field)
+			if indexName != "" {
+				plan.IndexUsed = indexName
+				plan.Operations = []string{"INDEX_SEEK", "DELETE"}
+				plan.EstimatedCost = 0.5
+				plan.IsSequential = false
+				plan.Optimizations = append(plan.Optimizations, 
+					fmt.Sprintf("Using index '%s' to find documents", indexName))
+			}
+		}
+	} else {
+		plan.Optimizations = append(plan.Optimizations, "Deleting all documents (no filter)")
+	}
+
+	return plan
+}
+
+func (o *QueryOptimizer) extractFieldFromCondition(expr ast.Expression) string {
+	if infix, ok := expr.(*ast.InfixExpression); ok {
+		if ident, ok := infix.Left.(*ast.Identifier); ok {
+			return ident.Value
+		}
+	}
+	return ""
+}
+
+func (o *QueryOptimizer) RegisterIndex(collection, indexName string, fields []string) {
+	o.indexTracker.RegisterIndex(collection, indexName, fields)
+}
+
+func (it *IndexTracker) RegisterIndex(collection, indexName string, fields []string) {
+	it.mu.Lock()
+	defer it.mu.Unlock()
+
+	if it.indexes[collection] == nil {
+		it.indexes[collection] = make(map[string][]string)
+	}
+
+	for _, field := range fields {
+		it.indexes[collection][field] = append(it.indexes[collection][field], indexName)
+	}
+}
+
+func (it *IndexTracker) FindIndex(collection, field string) string {
+	it.mu.RLock()
+	defer it.mu.RUnlock()
+
+	if indexes, ok := it.indexes[collection]; ok {
+		if idxs, ok := indexes[field]; ok && len(idxs) > 0 {
+			return idxs[0]
+		}
+	}
+	return ""
+}
+
+func (it *IndexTracker) HasUniqueIndex(collection string) bool {
+	it.mu.RLock()
+	defer it.mu.RUnlock()
+
+	if indexes, ok := it.indexes[collection]; ok {
+		for _, idxs := range indexes {
+			for range idxs {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (it *IndexTracker) GetIndexesForCollection(collection string) []string {
+	it.mu.RLock()
+	defer it.mu.RUnlock()
+
+	var result []string
+	if indexes, ok := it.indexes[collection]; ok {
+		seen := make(map[string]bool)
+		for _, idxs := range indexes {
+			for _, idx := range idxs {
+				if !seen[idx] {
+					seen[idx] = true
+					result = append(result, idx)
 				}
 			}
 		}
-		
-		op.Condition = strings.TrimSpace(whereClause)
 	}
-
-	if strings.Contains(query, "LIMIT") {
-		op.Type = "LIMIT"
-	}
-
-	plan.Operations = append(plan.Operations, op)
-	plan.Cost = calculateCost(op)
-
-	return plan, nil
+	return result
 }
 
-func calculateCost(op Operation) float64 {
-	switch op.Type {
-	case "INDEX_SEEK":
-		return 1.0
-	case "INDEX_SCAN":
-		return 10.0
-	case "SCAN":
-		return 100.0
-	case "LIMIT":
-		return 0.1
-	default:
-		return 1.0
+func (qs *QueryStats) UpdateCollectionStats(collection string, docCount int64) {
+	qs.mu.Lock()
+	defer qs.mu.Unlock()
+
+	qs.collectionStats[collection] = &CollectionStats{
+		DocumentCount: docCount,
+		LastUpdated:   0,
 	}
 }
 
-func (o *Optimizer) Explain(query string) (string, error) {
-	plan, err := o.Optimize(query)
-	if err != nil {
-		return "", err
-	}
+func (qs *QueryStats) GetCollectionStats(collection string) *CollectionStats {
+	qs.mu.RLock()
+	defer qs.mu.RUnlock()
 
+	return qs.collectionStats[collection]
+}
+
+func (qp *QueryPlan) String() string {
 	var sb strings.Builder
-	sb.WriteString("Query Plan:\n")
-	sb.WriteString(fmt.Sprintf("Total Cost: %.2f\n\n", plan.Cost))
-
-	for i, op := range plan.Operations {
-		sb.WriteString(fmt.Sprintf("Step %d:\n", i+1))
-		sb.WriteString(fmt.Sprintf("  Type: %s\n", op.Type))
-		sb.WriteString(fmt.Sprintf("  Target: %s\n", op.Target))
-		if op.Index != "" {
-			sb.WriteString(fmt.Sprintf("  Index: %s\n", op.Index))
-		}
-		if op.Condition != "" {
-			sb.WriteString(fmt.Sprintf("  Condition: %s\n", op.Condition))
-		}
-		sb.WriteString("\n")
+	sb.WriteString(fmt.Sprintf("Plan for collection '%s':\n", qp.Collection))
+	sb.WriteString(fmt.Sprintf("  Operations: %s\n", strings.Join(qp.Operations, " -> ")))
+	sb.WriteString(fmt.Sprintf("  Estimated Cost: %.2f\n", qp.EstimatedCost))
+	if qp.IndexUsed != "" {
+		sb.WriteString(fmt.Sprintf("  Index Used: %s\n", qp.IndexUsed))
 	}
-
-	return sb.String(), nil
+	sb.WriteString("  Optimizations:\n")
+	for _, opt := range qp.Optimizations {
+		sb.WriteString(fmt.Sprintf("    - %s\n", opt))
+	}
+	return sb.String()
 }

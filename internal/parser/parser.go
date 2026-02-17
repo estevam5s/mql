@@ -83,6 +83,14 @@ func (p *Parser) peekTokenIs(t lexer.TokenType) bool {
 	return p.peekToken.Type == t
 }
 
+func (p *Parser) GetCurToken() lexer.Token {
+	return p.curToken
+}
+
+func (p *Parser) GetPeekToken() lexer.Token {
+	return p.peekToken
+}
+
 func (p *Parser) expectPeek(t lexer.TokenType) bool {
 	if p.peekTokenIs(t) {
 		p.nextToken()
@@ -168,6 +176,9 @@ func (p *Parser) parseStatement() ast.Statement {
 		}
 		if p.curToken.Literal == "INDEX" || p.curToken.Literal == "index" {
 			return p.parseIndexStatement()
+		}
+		if p.curToken.Literal == "CLUSTER" || p.curToken.Literal == "cluster" {
+			return p.parseClusterStatement()
 		}
 		return p.parseExpressionStatement()
 	default:
@@ -477,6 +488,67 @@ func (p *Parser) parseExpressionStatement() *ast.ExpressionStatement {
 	stmt := &ast.ExpressionStatement{Token: p.curToken}
 	stmt.Expression = p.parseExpression(LOWEST)
 	return stmt
+}
+
+func (p *Parser) parseClusterStatement() ast.Statement {
+	p.nextToken()
+	
+	if p.curToken.Literal == "STATUS" || p.curToken.Literal == "status" {
+		return &ast.ClusterStatusStatement{Token: p.curToken}
+	}
+	
+	if p.curToken.Literal == "START" || p.curToken.Literal == "start" {
+		stmt := &ast.StartClusterStatement{Token: p.curToken}
+		p.nextToken()
+		
+		if p.curToken.Type == lexer.TOKEN_IDENT {
+			stmt.NodeID = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+			p.nextToken()
+		}
+		
+		if p.curToken.Type == lexer.TOKEN_IDENT {
+			stmt.ClusterID = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+			p.nextToken()
+		}
+		
+		if p.curToken.Type == lexer.TOKEN_INT {
+			var port int64
+			fmt.Sscanf(p.curToken.Literal, "%d", &port)
+			stmt.Port = &ast.IntegerLiteral{Token: p.curToken, Value: port}
+			p.nextToken()
+		}
+		
+		for p.curToken.Type == lexer.TOKEN_IDENT {
+			stmt.Nodes = append(stmt.Nodes, &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal})
+			p.nextToken()
+		}
+		
+		return stmt
+	}
+	
+	if p.curToken.Literal == "ADD" || p.curToken.Literal == "add" {
+		stmt := &ast.ClusterStatement{Token: p.curToken, Operation: "ADD"}
+		p.nextToken()
+		if p.curToken.Type == lexer.TOKEN_IDENT {
+			stmt.NodeID = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+			p.nextToken()
+			if p.curToken.Type == lexer.TOKEN_IDENT {
+				stmt.Address = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+			}
+		}
+		return stmt
+	}
+	
+	if p.curToken.Literal == "REMOVE" || p.curToken.Literal == "remove" {
+		stmt := &ast.ClusterStatement{Token: p.curToken, Operation: "REMOVE"}
+		p.nextToken()
+		if p.curToken.Type == lexer.TOKEN_IDENT {
+			stmt.NodeID = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+		}
+		return stmt
+	}
+	
+	return &ast.ClusterStatement{Token: p.curToken, Operation: p.curToken.Literal}
 }
 
 func (p *Parser) parseExpression(precedence int) ast.Expression {

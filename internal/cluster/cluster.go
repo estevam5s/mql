@@ -1,121 +1,168 @@
 package cluster
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
+	"path"
 	"sync"
-	"time"
 )
 
-type Node struct {
-	ID        string
-	Address   string
-	Port      string
-	IsLeader  bool
-	IsActive  bool
-	LastSeen  time.Time
-	mu        sync.RWMutex
+type ClusterManager struct {
+	mu           sync.RWMutex
+	nodes        map[string]*RaftNode
+	localNode    *RaftNode
+	dataDir      string
+	port         int
+	nodeID       string
+	clusterID    string
 }
 
-type Cluster struct {
-	nodes    map[string]*Node
-	leaderID string
-	mu       sync.RWMutex
+type ClusterManagerConfig struct {
+	NodeID    string
+	ClusterID string
+	Nodes     []string
+	Port      int
+	DataDir   string
 }
 
-func NewCluster() *Cluster {
-	return &Cluster{
-		nodes: make(map[string]*Node),
+func NewClusterManager(config *ClusterManagerConfig) *ClusterManager {
+	cm := &ClusterManager{
+		nodes:     make(map[string]*RaftNode),
+		dataDir:   config.DataDir,
+		port:      config.Port,
+		nodeID:    config.NodeID,
+		clusterID: config.ClusterID,
 	}
+	
+	nodeConfig := &ClusterConfig{
+		NodeID:   config.NodeID,
+		ClusterID: config.ClusterID,
+		Nodes:    config.Nodes,
+		Port:     config.Port,
+		DataDir:  path.Join(config.DataDir, "raft"),
+	}
+	
+	os.MkdirAll(nodeConfig.DataDir, 0755)
+	
+	cm.localNode = NewRaftNode(nodeConfig)
+	SetGlobalNode(cm.localNode)
+	cm.nodes[config.NodeID] = cm.localNode
+	
+	go cm.startClusterHealthCheck()
+	
+	return cm
 }
 
-func (c *Cluster) AddNode(id, address, port string) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	if _, exists := c.nodes[id]; exists {
-		return fmt.Errorf("node %s already exists", id)
-	}
-
-	c.nodes[id] = &Node{
-		ID:       id,
-		Address:  address,
-		Port:     port,
-		IsActive: true,
-		LastSeen: time.Now(),
-	}
-
-	return nil
+func (cm *ClusterManager) startClusterHealthCheck() {
+	
 }
 
-func (c *Cluster) RemoveNode(id string) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	if _, exists := c.nodes[id]; !exists {
-		return fmt.Errorf("node %s not found", id)
-	}
-
-	delete(c.nodes, id)
-	return nil
-}
-
-func (c *Cluster) GetLeader() *Node {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-
-	if c.leaderID == "" {
-		return nil
-	}
-
-	return c.nodes[c.leaderID]
-}
-
-func (c *Cluster) SetLeader(id string) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	if _, exists := c.nodes[id]; !exists {
-		return fmt.Errorf("node %s not found", id)
-	}
-
-	for nodeID, node := range c.nodes {
-		node.IsLeader = (nodeID == id)
-	}
-
-	c.leaderID = id
-	return nil
-}
-
-func (c *Cluster) GetNodes() []*Node {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-
-	nodes := make([]*Node, 0, len(c.nodes))
-	for _, node := range c.nodes {
-		nodes = append(nodes, node)
-	}
-
-	return nodes
-}
-
-func (c *Cluster) GetNode(id string) (*Node, bool) {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-
-	node, ok := c.nodes[id]
+func (cm *ClusterManager) GetNode(nodeID string) (*RaftNode, bool) {
+	cm.mu.RLock()
+	defer cm.mu.RUnlock()
+	node, ok := cm.nodes[nodeID]
 	return node, ok
 }
 
-func (c *Cluster) UpdateHeartbeat(id string) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	node, ok := c.nodes[id]
-	if !ok {
-		return fmt.Errorf("node %s not found", id)
+func (cm *ClusterManager) GetLeader() string {
+	if cm.localNode != nil {
+		return cm.localNode.GetLeaderID()
 	}
+	return ""
+}
 
-	node.LastSeen = time.Now()
-	node.IsActive = true
+func (cm *ClusterManager) IsLeader() bool {
+	if cm.localNode != nil {
+		return cm.localNode.IsLeader()
+	}
+	return false
+}
+
+func (cm *ClusterManager) SubmitToCluster(command []byte) error {
+	if cm.localNode == nil {
+		return fmt.Errorf("nó não inicializado")
+	}
+	
+	if !cm.localNode.IsLeader() {
+		leader := cm.localNode.GetLeaderID()
+		if leader == "" {
+			return fmt.Errorf("sem líder disponível")
+		}
+		return fmt.Errorf("não é líder, líder atual: %s", leader)
+	}
+	
+	return cm.localNode.Submit(command)
+}
+
+func (cm *ClusterManager) GetClusterStatus() map[string]interface{} {
+	cm.mu.RLock()
+	defer cm.mu.RUnlock()
+	
+	status := map[string]interface{}{
+		"node_id":    cm.nodeID,
+		"cluster_id": cm.clusterID,
+		"is_leader":  cm.localNode != nil && cm.localNode.IsLeader(),
+		"leader_id":  cm.GetLeader(),
+		"nodes":      make([]map[string]interface{}, 0),
+	}
+	
+	if cm.localNode != nil {
+		status["raft"] = cm.localNode.GetClusterInfo()
+	}
+	
+	return status
+}
+
+func (cm *ClusterManager) GetAllNodes() []*RaftNode {
+	cm.mu.RLock()
+	defer cm.mu.RUnlock()
+	
+	nodes := make([]*RaftNode, 0, len(cm.nodes))
+	for _, node := range cm.nodes {
+		nodes = append(nodes, node)
+	}
+	
+	return nodes
+}
+
+func (cm *ClusterManager) AddNode(nodeID string, addr string) error {
+	cm.mu.Lock()
+	defer cm.mu.Unlock()
+	
+	if _, ok := cm.nodes[nodeID]; ok {
+		return fmt.Errorf("nó %s já existe", nodeID)
+	}
+	
 	return nil
+}
+
+func (cm *ClusterManager) RemoveNode(nodeID string) error {
+	cm.mu.Lock()
+	defer cm.mu.Unlock()
+	
+	if _, ok := cm.nodes[nodeID]; !ok {
+		return fmt.Errorf("nó %s não encontrado", nodeID)
+	}
+	
+	delete(cm.nodes, nodeID)
+	
+	if cm.localNode != nil {
+		cm.localNode.membership.RemoveNode(nodeID)
+	}
+	
+	return nil
+}
+
+func (cm *ClusterManager) Start() error {
+	return nil
+}
+
+func (cm *ClusterManager) Stop() error {
+	return nil
+}
+
+func (cm *ClusterManager) JSON() string {
+	data, _ := json.Marshal(cm.GetClusterStatus())
+	return string(data)
 }

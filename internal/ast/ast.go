@@ -506,3 +506,40 @@ func (a *AssignStatement) TokenLiteral() string { return a.Token.Literal }
 func (a *AssignStatement) String() string {
 	return a.Name.String() + " = " + a.Value.String() + ";"
 }
+
+type ClusterStatement struct {
+	Token Token
+	Operation string
+	NodeID    *Identifier
+	Address   *Identifier
+}
+
+func (c *ClusterStatement) statementNode()    {}
+func (c *ClusterStatement) TokenLiteral() string { return c.Token.Literal }
+func (c *ClusterStatement) String() string {
+	return "CLUSTER " + c.Operation
+}
+
+type ClusterStatusStatement struct {
+	Token Token
+}
+
+func (c *ClusterStatusStatement) statementNode()    {}
+func (c *ClusterStatusStatement) TokenLiteral() string { return c.Token.Literal }
+func (c *ClusterStatusStatement) String() string {
+	return "CLUSTER STATUS"
+}
+
+type StartClusterStatement struct {
+	Token     Token
+	NodeID    *Identifier
+	ClusterID *Identifier
+	Port      *IntegerLiteral
+	Nodes     []*Identifier
+}
+
+func (s *StartClusterStatement) statementNode()    {}
+func (s *StartClusterStatement) TokenLiteral() string { return s.Token.Literal }
+func (s *StartClusterStatement) String() string {
+	return "CLUSTER START"
+}

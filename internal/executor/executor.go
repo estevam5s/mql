@@ -5,14 +5,25 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"strings"
+	"sync"
 
 	"github.com/mql/mql/internal/ast"
+	"github.com/mql/mql/internal/cluster"
+	"github.com/mql/mql/internal/transaction"
 )
 
 type Executor struct {
 	currentDatabase string
 	collections    map[string]*Collection
 	dataDir        string
+	txnMgr         *transaction.TransactionManager
+	currentTxnID   uint64
+	txnActive      bool
+	versionedData  map[string]map[string]*VersionedDocument
+	mu             sync.RWMutex
+	clusterMgr     *cluster.ClusterManager
+	clusterMode    bool
 }
 
 type Collection struct {
@@ -28,6 +39,13 @@ type Index struct {
 	Type     string
 }
 
+type VersionedDocument struct {
+	Value     map[string]interface{}
+	Version   int64
+	CreatedAt int64
+	Deleted   bool
+}
+
 type Result struct {
 	Data    interface{}
 	Message string
@@ -36,13 +54,43 @@ type Result struct {
 
 func New() *Executor {
 	return &Executor{
-		collections: make(map[string]*Collection),
-		dataDir:     "./data",
+		collections:   make(map[string]*Collection),
+		dataDir:      "./data",
+		txnMgr:       transaction.NewTransactionManager(),
+		versionedData: make(map[string]map[string]*VersionedDocument),
 	}
 }
 
 func (e *Executor) SetDataDir(dir string) {
 	e.dataDir = dir
+}
+
+func (e *Executor) StartClusterMode(nodeID string, clusterID string, nodes []string, port int) error {
+	e.clusterMode = true
+	e.clusterMgr = cluster.NewClusterManager(&cluster.ClusterManagerConfig{
+		NodeID:    nodeID,
+		ClusterID: clusterID,
+		Nodes:     nodes,
+		Port:      port,
+		DataDir:   e.dataDir,
+	})
+	return nil
+}
+
+func (e *Executor) GetClusterStatus() map[string]interface{} {
+	if e.clusterMgr != nil {
+		return e.clusterMgr.GetClusterStatus()
+	}
+	return map[string]interface{}{
+		"error": "cluster não iniciado",
+	}
+}
+
+func (e *Executor) IsClusterLeader() bool {
+	if e.clusterMgr != nil {
+		return e.clusterMgr.IsLeader()
+	}
+	return false
 }
 
 func (e *Executor) LoadDatabase(name string) error {
@@ -75,11 +123,26 @@ func (e *Executor) LoadDatabase(name string) error {
 					Documents: docs,
 					Indexes:   make(map[string]*Index),
 				}
+				e.versionedData[name] = e.convertToVersioned(docs)
 			}
 		}
 	}
 
 	return nil
+}
+
+func (e *Executor) convertToVersioned(docs []map[string]interface{}) map[string]*VersionedDocument {
+	result := make(map[string]*VersionedDocument)
+	for i, doc := range docs {
+		key := fmt.Sprintf("%d", i)
+		result[key] = &VersionedDocument{
+			Value:     doc,
+			Version:   1,
+			CreatedAt: 0,
+			Deleted:   false,
+		}
+	}
+	return result
 }
 
 func (e *Executor) SaveDatabase() error {
@@ -122,6 +185,11 @@ func (e *Executor) Execute(program *ast.Program) *Result {
 	for _, stmt := range program.Statements {
 		result := e.executeStatement(stmt)
 		if result.Error != nil {
+			if e.txnActive {
+				e.txnMgr.Rollback(e.currentTxnID)
+				e.txnActive = false
+				e.currentTxnID = 0
+			}
 			return result
 		}
 		if result.Message != "" && result.Data == nil {
@@ -132,7 +200,9 @@ func (e *Executor) Execute(program *ast.Program) *Result {
 		}
 	}
 
-	e.SaveDatabase()
+	if !e.txnActive {
+		e.SaveDatabase()
+	}
 
 	return &Result{Message: "OK"}
 }
@@ -157,6 +227,18 @@ func (e *Executor) executeStatement(stmt ast.Statement) *Result {
 		return e.executeDelete(s)
 	case *ast.CreateIndexStatement:
 		return e.executeCreateIndex(s)
+	case *ast.BeginTransactionStatement:
+		return e.executeBeginTransaction(s)
+	case *ast.CommitStatement:
+		return e.executeCommit(s)
+	case *ast.RollbackStatement:
+		return e.executeRollback(s)
+	case *ast.ClusterStatement:
+		return e.executeCluster(s)
+	case *ast.ClusterStatusStatement:
+		return e.executeClusterStatus(s)
+	case *ast.StartClusterStatement:
+		return e.executeStartCluster(s)
 	case *ast.ExpressionStatement:
 		return e.executeExpression(s.Expression)
 	default:
@@ -164,10 +246,126 @@ func (e *Executor) executeStatement(stmt ast.Statement) *Result {
 	}
 }
 
+func (e *Executor) executeBeginTransaction(s *ast.BeginTransactionStatement) *Result {
+	isolation := transaction.SnapshotIsolation
+	txnID, err := e.txnMgr.BeginTransaction(isolation)
+	if err != nil {
+		return &Result{Error: fmt.Errorf("falha ao iniciar transação: %v", err)}
+	}
+	e.currentTxnID = txnID
+	e.txnActive = true
+	return &Result{Message: fmt.Sprintf("Transação %d iniciada", txnID)}
+}
+
+func (e *Executor) executeCommit(s *ast.CommitStatement) *Result {
+	if !e.txnActive {
+		return &Result{Error: fmt.Errorf("nenhuma transação ativa")}
+	}
+
+	err := e.txnMgr.Commit(e.currentTxnID)
+	if err != nil {
+		return &Result{Error: fmt.Errorf("falha ao confirmar transação: %v", err)}
+	}
+
+	e.SaveDatabase()
+
+	e.txnActive = false
+	e.currentTxnID = 0
+	return &Result{Message: "Transação confirmada"}
+}
+
+func (e *Executor) executeRollback(s *ast.RollbackStatement) *Result {
+	if !e.txnActive {
+		return &Result{Error: fmt.Errorf("nenhuma transação ativa")}
+	}
+
+	err := e.txnMgr.Rollback(e.currentTxnID)
+	if err != nil {
+		return &Result{Error: fmt.Errorf("falha ao reverter transação: %v", err)}
+	}
+
+	e.txnActive = false
+	e.currentTxnID = 0
+	return &Result{Message: "Transação revertida"}
+}
+
+func (e *Executor) executeCluster(s *ast.ClusterStatement) *Result {
+	if e.clusterMgr == nil {
+		return &Result{Error: fmt.Errorf("cluster não iniciado. Use CLUSTER START para iniciar.")}
+	}
+	
+	switch s.Operation {
+	case "ADD":
+		if s.NodeID != nil {
+			addr := "localhost:8081"
+			if s.Address != nil {
+				addr = s.Address.Value
+			}
+			err := e.clusterMgr.AddNode(s.NodeID.Value, addr)
+			if err != nil {
+				return &Result{Error: err}
+			}
+			return &Result{Message: fmt.Sprintf("Nó %s adicionado ao cluster", s.NodeID.Value)}
+		}
+	case "REMOVE":
+		if s.NodeID != nil {
+			err := e.clusterMgr.RemoveNode(s.NodeID.Value)
+			if err != nil {
+				return &Result{Error: err}
+			}
+			return &Result{Message: fmt.Sprintf("Nó %s removido do cluster", s.NodeID.Value)}
+		}
+	}
+	
+	return &Result{Message: fmt.Sprintf("Operação cluster %s não reconhecida", s.Operation)}
+}
+
+func (e *Executor) executeClusterStatus(s *ast.ClusterStatusStatement) *Result {
+	if e.clusterMgr == nil {
+		return &Result{Data: map[string]interface{}{
+			"cluster_mode": false,
+			"message":     "Cluster não iniciado",
+		}}
+	}
+	
+	status := e.clusterMgr.GetClusterStatus()
+	status["cluster_mode"] = true
+	
+	return &Result{Data: status}
+}
+
+func (e *Executor) executeStartCluster(s *ast.StartClusterStatement) *Result {
+	nodeID := "node1"
+	clusterID := "cluster1"
+	port := 8080
+	nodes := []string{"node1"}
+	
+	if s.NodeID != nil {
+		nodeID = s.NodeID.Value
+	}
+	if s.ClusterID != nil {
+		clusterID = s.ClusterID.Value
+	}
+	if s.Port != nil {
+		port = int(s.Port.Value)
+	}
+	for _, n := range s.Nodes {
+		nodes = append(nodes, n.Value)
+	}
+	
+	err := e.StartClusterMode(nodeID, clusterID, nodes, port)
+	if err != nil {
+		return &Result{Error: err}
+	}
+	
+	return &Result{Message: fmt.Sprintf("Cluster '%s' iniciado com nó %s na porta %d", clusterID, nodeID, port)}
+}
+
 func (e *Executor) executeInitDatabase(s *ast.InitDatabaseStatement) *Result {
 	dbName := s.Name.Value
 	e.currentDatabase = dbName
 	e.collections = make(map[string]*Collection)
+	e.versionedData = make(map[string]map[string]*VersionedDocument)
 	
 	dbPath := path.Join(e.dataDir, dbName)
 	os.MkdirAll(path.Join(dbPath, "collections"), 0755)
@@ -186,10 +384,12 @@ func (e *Executor) executeUse(s *ast.UseStatement) *Result {
 	dbName := s.Name.Value
 	
 	e.collections = make(map[string]*Collection)
+	e.versionedData = make(map[string]map[string]*VersionedDocument)
 	e.LoadDatabase(dbName)
 	
 	if len(e.collections) == 0 {
 		e.collections = make(map[string]*Collection)
+		e.versionedData = make(map[string]map[string]*VersionedDocument)
 	}
 
 	return &Result{Message: fmt.Sprintf("Usando database '%s'", dbName)}
@@ -205,6 +405,7 @@ func (e *Executor) executeCreateCollection(s *ast.CreateCollectionStatement) *Re
 		Documents: []map[string]interface{}{},
 		Indexes:   make(map[string]*Index),
 	}
+	e.versionedData[collName] = make(map[string]*VersionedDocument)
 	e.SaveDatabase()
 	return &Result{Message: fmt.Sprintf("Collection '%s' criada", collName)}
 }
@@ -215,6 +416,7 @@ func (e *Executor) executeDropCollection(s *ast.DropCollectionStatement) *Result
 		return &Result{Error: fmt.Errorf("collection '%s' não encontrada", collName)}
 	}
 	delete(e.collections, collName)
+	delete(e.versionedData, collName)
 	e.SaveDatabase()
 	return &Result{Message: fmt.Sprintf("Collection '%s' removida", collName)}
 }
@@ -229,6 +431,13 @@ func (e *Executor) executeInsert(s *ast.InsertStatement) *Result {
 			Indexes:   make(map[string]*Index),
 		}
 		coll = e.collections[collName]
+		e.versionedData[collName] = make(map[string]*VersionedDocument)
+	}
+
+	versionedDocs, ok := e.versionedData[collName]
+	if !ok {
+		versionedDocs = make(map[string]*VersionedDocument)
+		e.versionedData[collName] = versionedDocs
 	}
 
 	for _, doc := range s.Documents {
@@ -236,11 +445,63 @@ func (e *Executor) executeInsert(s *ast.InsertStatement) *Result {
 		for k, v := range doc.Properties {
 			docMap[k] = e.evalExpression(v)
 		}
+
+		if e.txnActive {
+			docKey := e.getDocumentKey(docMap)
+			if !e.txnMgr.TryLock(e.currentTxnID, collName, docKey) {
+				return &Result{Error: fmt.Errorf("documento bloqueado por outra transação")}
+			}
+		}
+
 		coll.Documents = append(coll.Documents, docMap)
+
+		docKey := fmt.Sprintf("%d", len(coll.Documents)-1)
+		versionedDocs[docKey] = &VersionedDocument{
+			Value:     docMap,
+			Version:   int64(e.txnMgr.GetGlobalVersion()),
+			CreatedAt: 0,
+			Deleted:   false,
+		}
 	}
 
-	e.SaveDatabase()
+	if e.txnActive {
+		for _, doc := range s.Documents {
+			docMap := make(map[string]interface{})
+			for k, v := range doc.Properties {
+				docMap[k] = e.evalExpression(v)
+			}
+			docKey := e.getDocumentKey(docMap)
+			op := &transaction.Operation{
+				Type:       transaction.OpInsert,
+				Collection: collName,
+				Key:        docKey,
+				Value:      docMap,
+			}
+			e.txnMgr.AddOperation(e.currentTxnID, op)
+		}
+	}
+
+	if !e.txnActive {
+		e.SaveDatabase()
+	}
+
 	return &Result{Message: fmt.Sprintf("%d documento(s) inserido(s)", len(s.Documents))}
+}
+
+func (e *Executor) getDocumentKey(doc map[string]interface{}) string {
+	if id, ok := doc["id"]; ok {
+		return fmt.Sprintf("%v", id)
+	}
+	if cpf, ok := doc["cpf"]; ok {
+		return fmt.Sprintf("%v", cpf)
+	}
+	if cnpj, ok := doc["cnpj"]; ok {
+		return fmt.Sprintf("%v", cnpj)
+	}
+	if sku, ok := doc["sku"]; ok {
+		return fmt.Sprintf("%v", sku)
+	}
+	return ""
 }
 
 func (e *Executor) executeFind(s *ast.FindStatement) *Result {
@@ -250,16 +511,33 @@ func (e *Executor) executeFind(s *ast.FindStatement) *Result {
 		return &Result{Error: fmt.Errorf("collection '%s' não encontrada", collName)}
 	}
 
-	results := coll.Documents
+	versionedDocs, vok := e.versionedData[collName]
+	
+	var results []map[string]interface{}
 
-	if s.Where != nil {
-		var filtered []map[string]interface{}
-		for _, doc := range results {
-			if e.evalCondition(s.Where, doc) {
-				filtered = append(filtered, doc)
+		if e.txnActive && vok {
+		snapshotMgr := e.txnMgr.GetSnapshotManager()
+		for _, vdoc := range versionedDocs {
+			if vdoc.Deleted {
+				continue
+			}
+			if snapshotMgr.IsKeyVisible(e.currentTxnID, uint64(vdoc.Version)) {
+				if s.Where == nil || e.evalCondition(s.Where, vdoc.Value) {
+					results = append(results, vdoc.Value)
+				}
 			}
 		}
-		results = filtered
+	} else {
+		results = coll.Documents
+		if s.Where != nil {
+			var filtered []map[string]interface{}
+			for _, doc := range results {
+				if e.evalCondition(s.Where, doc) {
+					filtered = append(filtered, doc)
+				}
+			}
+			results = filtered
+		}
 	}
 
 	if s.Limit != nil {
@@ -288,20 +566,56 @@ func (e *Executor) executeUpdate(s *ast.UpdateStatement) *Result {
 		return &Result{Error: fmt.Errorf("collection '%s' não encontrada", collName)}
 	}
 
+	versionedDocs, vok := e.versionedData[collName]
+
 	count := 0
-	for i, doc := range coll.Documents {
-		if s.Where == nil || e.evalCondition(s.Where, doc) {
-			if s.Set != nil {
-				for k, v := range s.Set.Properties {
-					doc[k] = e.evalExpression(v)
-				}
-				coll.Documents[i] = doc
+	updatedDocs := make(map[string]map[string]interface{})
+
+	if e.txnActive && vok {
+		for key, vdoc := range versionedDocs {
+			if vdoc.Deleted {
+				continue
 			}
-			count++
+			if s.Where == nil || e.evalCondition(s.Where, vdoc.Value) {
+				if !e.txnMgr.TryLock(e.currentTxnID, collName, key) {
+					return &Result{Error: fmt.Errorf("documento bloqueado por outra transação")}
+				}
+				if s.Set != nil {
+					for k, v := range s.Set.Properties {
+						vdoc.Value[k] = e.evalExpression(v)
+					}
+					updatedDocs[key] = vdoc.Value
+				}
+				count++
+
+				op := &transaction.Operation{
+					Type:       transaction.OpUpdate,
+					Collection: collName,
+					Key:        key,
+					Value:      vdoc.Value,
+					OldValue:  vdoc.Value,
+				}
+				e.txnMgr.AddOperation(e.currentTxnID, op)
+			}
+		}
+	} else {
+		for i, doc := range coll.Documents {
+			if s.Where == nil || e.evalCondition(s.Where, doc) {
+				if s.Set != nil {
+					for k, v := range s.Set.Properties {
+						doc[k] = e.evalExpression(v)
+					}
+					coll.Documents[i] = doc
+				}
+				count++
+			}
 		}
 	}
 
-	e.SaveDatabase()
+	if !e.txnActive {
+		e.SaveDatabase()
+	}
+
 	return &Result{Message: fmt.Sprintf("%d documento(s) atualizado(s)", count)}
 }
 
@@ -312,18 +626,48 @@ func (e *Executor) executeDelete(s *ast.DeleteStatement) *Result {
 		return &Result{Error: fmt.Errorf("collection '%s' não encontrada", collName)}
 	}
 
-	count := 0
-	var remaining []map[string]interface{}
-	for _, doc := range coll.Documents {
-		if s.Where == nil || e.evalCondition(s.Where, doc) {
-			count++
-		} else {
-			remaining = append(remaining, doc)
-		}
-	}
-	coll.Documents = remaining
+	versionedDocs, vok := e.versionedData[collName]
 
-	e.SaveDatabase()
+	count := 0
+
+	if e.txnActive && vok {
+		for key, vdoc := range versionedDocs {
+			if vdoc.Deleted {
+				continue
+			}
+			if s.Where == nil || e.evalCondition(s.Where, vdoc.Value) {
+				if !e.txnMgr.TryLock(e.currentTxnID, collName, key) {
+					return &Result{Error: fmt.Errorf("documento bloqueado por outra transação")}
+				}
+				vdoc.Deleted = true
+				count++
+
+				op := &transaction.Operation{
+					Type:       transaction.OpDelete,
+					Collection: collName,
+					Key:        key,
+					Value:      vdoc.Value,
+				}
+				e.txnMgr.AddOperation(e.currentTxnID, op)
+			}
+		}
+	} else {
+		count = 0
+		var remaining []map[string]interface{}
+		for _, doc := range coll.Documents {
+			if s.Where == nil || e.evalCondition(s.Where, doc) {
+				count++
+			} else {
+				remaining = append(remaining, doc)
+			}
+		}
+		coll.Documents = remaining
+	}
+
+	if !e.txnActive {
+		e.SaveDatabase()
+	}
+
 	return &Result{Message: fmt.Sprintf("%d documento(s) removido(s)", count)}
 }
 
@@ -399,9 +743,9 @@ func (e *Executor) evalCondition(where ast.Expression, doc map[string]interface{
 
 		switch c.Operator {
 		case "==":
-			return left == right
+			return e.equals(left, right)
 		case "!=":
-			return left != right
+			return !e.equals(left, right)
 		case ">":
 			return toFloat(left) > toFloat(right)
 		case "<":
@@ -410,9 +754,23 @@ func (e *Executor) evalCondition(where ast.Expression, doc map[string]interface{
 			return toFloat(left) >= toFloat(right)
 		case "<=":
 			return toFloat(left) <= toFloat(right)
+		case "AND", "and", "&&":
+			return e.evalCondition(c.Left, doc) && e.evalCondition(c.Right, doc)
+		case "OR", "or", "||":
+			return e.evalCondition(c.Left, doc) || e.evalCondition(c.Right, doc)
+		}
+	case *ast.Identifier:
+		if val, exists := doc[c.Value]; exists {
+			return val != nil && val != false
 		}
 	}
 	return false
+}
+
+func (e *Executor) equals(a, b interface{}) bool {
+	as := fmt.Sprintf("%v", a)
+	bs := fmt.Sprintf("%v", b)
+	return strings.EqualFold(as, bs)
 }
 
 func (e *Executor) evalExpressionWithDoc(expr ast.Expression, doc map[string]interface{}) interface{} {

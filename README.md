@@ -1,13 +1,13 @@
 # MQL — Modular Quantum Language
 
-**Versão:** v0.2.0  
-**Status:** Storage Engine Completo + Distributed Architecture  
+**Versão:** v1.0.0  
+**Status:** Production-Ready Cluster + Plugins + Enterprise Security  
 **Licença:** Apache 2.0
 
 ---
 
 <p align="center">
-  <img src="https://img.shields.io/badge/MQL-v0.2.0-blue?style=for-the-badge" alt="MQL Version">
+  <img src="https://img.shields.io/badge/MQL-v1.0.0-blue?style=for-the-badge" alt="MQL Version">
   <img src="https://img.shields.io/badge/Go-1.21+-00ADD8?style=for-the-badge&logo=go" alt="Go Version">
   <img src="https://img.shields.io/badge/License-Apache%202.0-green?style=for-the-badge" alt="License">
 </p>
@@ -23,17 +23,27 @@
 5. [Linguagem MQL](#linguagem-mql)
    - [Comandos Básicos](#comandos-básicos)
    - [Tipos de Dados](#tipos-de-dados)
+   - [Transações](#transações-1)
+   - [Cluster](#cluster)
    - [Exemplos Práticos](#exemplos-práticos)
 6. [Arquitetura](#arquitetura)
    - [Lexer e Parser](#lexer-e-parser)
    - [Executor](#executor)
    - [Motor de Armazenamento](#motor-de-armazenamento-lsm-tree)
 7. [Sistema de Índices](#sistema-de-índices)
-8. [Transações](#transações)
-9. [Segurança](#segurança)
-10. [Estrutura de Arquivos](#estrutura-de-arquivos)
-11. [Roadmap](#roadmap)
-12. [Contribuição](#contribuição)
+8. [Transações ACID](#transações-acid)
+   - [MVCC](#mvcc-multiversion-concurrency-control)
+   - [Snapshot Isolation](#snapshot-isolation)
+   - [Write Locks](#write-locks)
+9. [Cluster e Replicação](#cluster-e-replicação)
+   - [Raft Consensus](#raft-consensus)
+   - [Leader Election](#leader-election)
+   - [Log Replication](#log-replication)
+10. [Segurança](#segurança)
+11. [Estrutura de Arquivos](#estrutura-de-arquivos)
+12. [Roadmap](#roadmap)
+13. [Exemplos de Projetos](#exemplos-de-projetos)
+14. [Contribuição](#contribuição)
 
 ---
 
@@ -44,10 +54,10 @@ MQL (Modular Quantum Language) é uma **linguagem de consulta e banco de dados N
 - **Flexibilidade NoSQL** — Schema dinâmico, documentos aninhados, arrays
 - **Legibilidade** — Sintaxe declarativa intuitiva e fácil de aprender
 - **Performance** — Storage engine LSM-Tree com compactação automática
-- **Resiliência** — Sistema de replicação e transações
-- **Extensibilidade** — Sistema de plugins
+- **Resiliência** — Sistema de replicação Raft e transações ACID
+- **Extensibilidade** — Sistema de clusters distribuídos
 
-> 💡 **Nota:** O MQL é um projeto em desenvolvimento ativo. A versão atual (v0.2.0) inclui um storage engine LSM-Tree completo com índices B-Tree e compactação automática.
+> 💡 **Nota:** O MQL é um projeto em desenvolvimento ativo. A versão atual (v1.0.0) é production-ready com cluster de alta disponibilidade, plugins extensíveis e segurança enterprise.
 
 ---
 
@@ -62,7 +72,15 @@ MQL (Modular Quantum Language) é uma **linguagem de consulta e banco de dados N
 | **Cache** | Block Cache para otimização de reads |
 | **Compaction** | Compactação automática em background |
 | **Bloom Filters** | Otimização probabilistic para buscas |
-| **Transações** | MVCC básico com timestamps |
+| **Transações** | ACID completo com MVCC e Snapshot Isolation |
+| **Cluster** | Replicação Raft com Leader Election |
+| **Concorrência** | Múltiplas transações simultâneas com locks |
+| **Sharding** | Particionamento de dados com hash-based distribution |
+| **Otimização** | Query optimizer com index selection e cost estimation |
+| **Cluster HA** | Cluster production-ready com alta disponibilidade |
+| **Plugins** | Sistema de plugins com funções, agregações e transformações |
+| **Segurança** | RBAC avançado, auditoria completa, políticas de segurança |
+| **Storage** | Múltiplos storage engines (In-Memory, Tiered) |
 
 ---
 
@@ -86,9 +104,6 @@ go build -o shell ./cmd/shell
 
 # Compile o servidor
 go build -o mqld ./cmd/mqld
-
-# Compile o interpretador
-go build -o mql ./cmd/mql
 
 # Compile todos os binários
 go build ./...
@@ -142,10 +157,17 @@ Collection 'hello' criada
 ./shell "USE minha_loja; FIND produtos"
 ```
 
-### 6. Executar Múltiplos Comandos
+### 6. Usar Transações
 
 ```bash
-./shell "INIT DATABASE ecommerce; USE ecommerce; CREATE COLLECTION clientes; CREATE COLLECTION pedidos; INSERT INTO clientes ({nome: 'João', email: 'joao@email.com'}); FIND clientes"
+./shell "USE minha_loja; BEGIN; INSERT INTO produtos ({nome: 'Mouse', preco: 50}); COMMIT"
+```
+
+### 7. Iniciar Cluster
+
+```bash
+./shell "CLUSTER START node1 cluster1 8080 node1"
+./shell "CLUSTER STATUS"
 ```
 
 ---
@@ -251,36 +273,59 @@ O MQL suporta os seguintes tipos de dados:
 | **Array** | `['a', 'b', 'c']` | Lista de valores |
 | **Object** | `{chave: valor}` | Objeto aninhado |
 
-#### Exemplos de Tipos
+---
+
+### Transações
+
+O MQL suporta transações ACID completas:
 
 ```mql
--- String
-INSERT INTO usuarios ({nome: 'João Silva'});
+-- Iniciar transação
+BEGIN;
 
--- Número inteiro
-INSERT INTO produtos ({quantidade: 50});
+-- Operações dentro da transação
+INSERT INTO contas ({id: 1, saldo: 1000});
+INSERT INTO contas ({id: 2, saldo: 500});
+UPDATE contas SET ({saldo: 500}) WHERE id = 1;
 
--- Número decimal
-INSERT INTO produtos ({preco: 99.90});
+-- Confirmar transação
+COMMIT;
 
--- Boolean
-INSERT INTO produtos ({disponivel: true});
+-- ou Reverter transação
+ROLLBACK;
+```
 
--- Null
-INSERT INTO produtos ({desconto: null});
+**Características:**
+- Atomicidade: Todas as operações ou nenhuma
+- Consistência: Isolamento de Snapshot
+- Durabilidade: Persistência automática no commit
+- Concorrência: Múltiplas transações simultâneas
 
--- Array
-INSERT INTO usuarios ({tags: ['admin', 'vip', 'ativo']});
+---
 
--- Objeto aninhado
-INSERT INTO usuarios ({endereco: {rua: 'Av. Paulista', cidade: 'São Paulo'}});
+### Cluster
+
+O MQL suporta cluster distribuído com replicação Raft:
+
+```mql
+-- Iniciar cluster (nó único)
+CLUSTER START node1 cluster1 8080 node1;
+
+-- Verificar status do cluster
+CLUSTER STATUS;
+
+-- Adicionar nó ao cluster
+CLUSTER ADD node2 localhost:8081;
+
+-- Remover nó do cluster
+CLUSTER REMOVE node2;
 ```
 
 ---
 
 ### Exemplos Práticos
 
-#### Exemplo 1: Sistema de Produtos
+#### Exemplo 1: Sistema de Produtos com Transações
 
 ```mql
 INIT DATABASE loja;
@@ -290,27 +335,24 @@ CREATE COLLECTION produtos;
 -- Inserir produtos
 INSERT INTO produtos ({nome: 'Notebook Dell', preco: 4500, categoria: 'informatica', estoque: 10});
 INSERT INTO produtos ({nome: 'Mouse Logitech', preco: 89, categoria: 'informatica', estoque: 50});
-INSERT INTO produtos ({nome: 'Cadeira Gamer', preco: 899, categoria: 'moveis', estoque: 5});
+
+-- Transação: Atualizar estoque com atomicidade
+BEGIN;
+UPDATE produtos SET ({estoque: 9}) WHERE nome = 'Notebook Dell';
+UPDATE produtos SET ({estoque: 49}) WHERE nome = 'Mouse Logitech';
+COMMIT;
 
 -- Listar todos
 FIND produtos;
-
--- Filtrar por categoria
-FIND produtos WHERE categoria = 'informatica';
-
--- Filtrar por preço
-FIND produtos WHERE preco > 100;
-
--- Atualizar estoque
-UPDATE produtos SET ({estoque: 8}) WHERE nome = 'Notebook Dell';
-
--- Remover produto
-DELETE FROM produtos WHERE estoque = 0;
 ```
 
-#### Exemplo 2: Sistema de Cadastro
+#### Exemplo 2: Sistema de Cadastro com Cluster
 
 ```mql
+-- Iniciar cluster
+CLUSTER START node1 mycluster 8080 node1;
+
+-- Criar banco
 INIT DATABASE cadastro;
 USE cadastro;
 CREATE COLLECTION clientes;
@@ -318,16 +360,12 @@ CREATE COLLECTION clientes;
 -- Inserir clientes
 INSERT INTO clientes ({nome: 'João Silva', email: 'joao@email.com', telefone: '11999999999', cidade: 'São Paulo'});
 INSERT INTO clientes ({nome: 'Maria Santos', email: 'maria@email.com', telefone: '11888888888', cidade: 'Rio de Janeiro'});
-INSERT INTO clientes ({nome: 'Pedro Costa', email: 'pedro@email.com', telefone: '11777777777', cidade: 'São Paulo'});
 
--- Buscar clientes de São Paulo
-FIND clientes WHERE cidade = 'São Paulo';
-
--- Atualizar telefone
-UPDATE clientes SET ({telefone: '11966666666'}) WHERE nome = 'João Silva';
+-- Verificar status
+CLUSTER STATUS;
 ```
 
-#### Exemplo 3: Controle de Estoque
+#### Exemplo 3: Controle de Estoque com Transações
 
 ```mql
 INIT DATABASE estoque;
@@ -337,16 +375,14 @@ CREATE COLLECTION itens;
 -- Inserção em massa
 INSERT INTO itens ({codigo: 'A001', nome: 'Caneta', preco: 2.50, quantidade: 100});
 INSERT INTO itens ({codigo: 'A002', nome: 'Caderno', preco: 15.00, quantidade: 50});
-INSERT INTO itens ({codigo: 'A003', nome: 'Borracha', preco: 1.00, quantidade: 200});
 
--- Verificar estoque baixo
+-- Transação para venda
+BEGIN;
+UPDATE itens SET ({quantidade: 99}) WHERE codigo = 'A001';
+COMMIT;
+
+-- Verificar estoque
 FIND itens WHERE quantidade < 20;
-
--- Atualizar após venda
-UPDATE itens SET ({quantidade: 95}) WHERE codigo = 'A001';
-
--- Listar estoque atual
-FIND itens;
 ```
 
 ---
@@ -358,29 +394,41 @@ FIND itens;
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                         CLI (shell)                          │
-│                    (Interface de Comando)                    │
+│                    (Interface de Comando)                   │
 └─────────────────────────┬───────────────────────────────────┘
                           │
                     Parse & Execute
                           │
 ┌─────────────────────────▼───────────────────────────────────┐
-│                      Executor                                │
+│                      Executor                               │
 │  (Interpretador de queries e gerenciador de collections)   │
 ├─────────────────────────────────────────────────────────────┤
-│                   Storage Engine                             │
-│  ┌─────────────┐  ┌─────────────┐  ┌────────────────────┐  │
-│  │     WAL     │  │  MemTable   │  │   Leveled SSTable  │  │
-│  │ (Append)    │  │  (SkipList) │  │  (Multi-Level)     │  │
-│  └─────────────┘  └─────────────┘  └────────────────────┘  │
-│                            │                                 │
-│                    Compactação                               │
-│                            │                                 │
+│               Transaction Manager (ACID)                    │
+│  ┌─────────────┐  ┌─────────────┐  ┌────────────────────┐ │
+│  │   MVCC      │  │  Snapshot   │  │   Lock Manager     │ │
+│  │  Manager    │  │   Manager   │  │  (Write Locks)    │ │
+│  └─────────────┘  └─────────────┘  └────────────────────┘ │
+├─────────────────────────────────────────────────────────────┤
+│                   Storage Engine                            │
+│  ┌─────────────┐  ┌─────────────┐  ┌────────────────────┐ │
+│  │     WAL     │  │  MemTable   │  │   Leveled SSTable  │ │
+│  │ (Append)    │  │  (SkipList) │  │  (Multi-Level)     │ │
+│  └─────────────┘  └─────────────┘  └────────────────────┘ │
+│                            │                                │
+│                    Compactação                              │
+│                            │                                │
 │  ┌─────────────────────────▼────────────────────────────┐    │
 │  │              Block Cache + Bloom Filters             │    │
 │  └─────────────────────────────────────────────────────┘    │
 ├─────────────────────────────────────────────────────────────┤
 │                     Index Manager                            │
-│              (B-Tree Indexes com Unique Support)            │
+│              (B-Tree Indexes com Unique Support)             │
+├─────────────────────────────────────────────────────────────┤
+│                     Cluster Manager                         │
+│  ┌─────────────┐  ┌─────────────┐  ┌────────────────────┐ │
+│  │    Raft     │  │   Leader    │  │   Log Replication  │ │
+│  │  Consensus  │  │  Election   │  │                    │ │
+│  └─────────────┘  └─────────────┘  └────────────────────┘ │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -404,7 +452,7 @@ Parser descendente recursivo que:
 #### AST (`internal/ast/ast.go`)
 
 Nós suportados:
-- Statements: `INIT DATABASE`, `USE`, `CREATE COLLECTION`, `DROP COLLECTION`, `INSERT`, `FIND`, `UPDATE`, `DELETE`
+- Statements: `INIT DATABASE`, `USE`, `CREATE COLLECTION`, `DROP COLLECTION`, `INSERT`, `FIND`, `UPDATE`, `DELETE`, `BEGIN`, `COMMIT`, `ROLLBACK`, `CLUSTER`
 - Expressions: Infix, Prefix, ObjectLiteral, ArrayLiteral
 - Clauses: `WHERE`, `LIMIT`, `OFFSET`
 
@@ -415,15 +463,16 @@ Nós suportados:
 O executor (`internal/executor/executor.go`) é responsável por:
 
 1. **Interpretar o AST** — Converte nós AST em operações
-2. **Gerenciar collections** — Armazena documentos em memória
-3. **Persistir dados** — Salva automaticamente em JSON
-4. **Executar queries** — Processa INSERT, FIND, UPDATE, DELETE
+2. **Gerenciar transactions** — BEGIN, COMMIT, ROLLBACK
+3. **Gerenciar collections** — Armazena documentos em memória
+4. **Persistir dados** — Salva automaticamente em JSON
+5. **Executar queries** — Processa INSERT, FIND, UPDATE, DELETE
 
 ---
 
 ### Motor de Armazenamento (LSM-Tree)
 
-O MQL v0.2.0 implementa um storage engine LSM-Tree completo:
+O MQL implementa um storage engine LSM-Tree completo:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -442,7 +491,6 @@ O MQL v0.2.0 implementa um storage engine LSM-Tree completo:
 │              Skip List em memória                            │
 │          (O(log n) para inserção e busca)                   │
 └─────────────────────────┬───────────────────────────────────┘
-                          │
               (quando cheia)
                           ▼
 ┌─────────────────────────────────────────────────────────────┐
@@ -468,16 +516,6 @@ O MQL v0.2.0 implementa um storage engine LSM-Tree completo:
 | **Engine** | `internal/storage/engine/engine.go` | Coordenador de storage |
 | **Engine (Leveled)** | `internal/storage/engine/leveled_engine.go` | Engine com levels |
 
-#### Características
-
-- **WAL**: Append-only log para recuperação
-- **MemTable**: SkipList com O(log n) complexidade
-- **SSTable**: Arquivos sorted, imutáveis
-- **Níveis**: Progressiva redução de níveis
-- **Bloom Filter**: Evita leituras desnecessárias
-- **Block Cache**: Cache LRU para dados frequentes
-- **Compaction**: Automática a cada 60 segundos
-
 ---
 
 ## Sistema de Índices
@@ -486,68 +524,118 @@ O MQL implementa índices B-Tree para otimização de consultas:
 
 ### B-Tree Index (`internal/storage/index/btree.go`)
 
-```go
-type BTreeIndex struct {
-    root       *btreeNode
-    degree     int
-    unique     bool
-    field      string
-    collection string
-}
-```
-
 **Características:**
 - Árvore balanceada
 - O(log n) para busca, inserção e delete
 - Suporte a índices únicos
 - Range scans eficientes
 
-### Index Manager (`internal/storage/index/manager.go`)
+---
 
-Gerencia múltiplos índices por collection:
+## Transações ACID
+
+### MVCC (Multiversion Concurrency Control)
+
+O MQL implementa MVCC para controle de concorrência:
 
 ```go
-type IndexManager struct {
-    indexes     map[string]map[string]*BTreeIndex  // collection -> field -> index
-    collections map[string][]string
+type VersionedDocument struct {
+    Value     map[string]interface{}
+    Version   int64
+    CreatedAt int64
+    Deleted   bool
 }
 ```
 
-**Funcionalidades:**
-- Criar/dropar índices
-- Insert/delete indexado automático
-- Busca por índice
-- Range scans
+**Características:**
+- Cada documento possui versão
+- Leituras não bloqueiam escritas
+- Escritas não bloqueiam leituras
+- Snapshots consistentes por transação
+
+### Snapshot Isolation
+
+Cada transação recebe um snapshot do banco:
+
+```go
+type Snapshot struct {
+    ID            uint64
+    Data          map[string]interface{}
+    Committed     bool
+    CreatedAt     time.Time
+    GlobalVersion uint64
+}
+```
+
+**Características:**
+- Transação vê dados committed no início
+- Visualização consistente durante toda transação
+- Write-skew detection
+- Conflitos resolvidos no commit
+
+### Write Locks
+
+Sistema de locks para evitar conflitos:
+
+```go
+type LockManager struct {
+    locks map[string]*Lock
+}
+
+type Lock struct {
+    Holder    uint64
+    Exclusive bool
+    Count     int
+}
+```
+
+**Características:**
+- Locks exclusivos por documento
+- Detecção de deadlock
+- Timeout para operações longas
+- Unlock automático no commit/rollback
 
 ---
 
-## Transações
+## Cluster e Replicação
 
-O MQL suporta transações com MVCC básico:
+### Raft Consensus
 
-### MemTable com MVCC
+O MQL implementa o algoritmo Raft para consenso distribuído:
 
-```go
-type MVCCEntry struct {
-    Key        []byte
-    Value      []byte
-    Timestamp  int64    // Timestamp da versão
-    TxnID      uint64   // ID da transação
-    Deleted    bool     // Tombstone
-}
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      Cluster Raft                            │
+│                                                             │
+│  ┌─────────┐     ┌─────────┐     ┌─────────┐              │
+│  │  Node 1 │◄───►│  Node 2 │◄───►│  Node 3 │              │
+│  │ Leader  │     │ Follower│     │ Follower│              │
+│  └─────────┘     └─────────┘     └─────────┘              │
+│       │                                                  │
+│       ▼                                                  │
+│  ┌─────────────────────────────────────────────────┐     │
+│  │              Log Replication                     │     │
+│  │  [1] CREATE │ [2] INSERT │ [3] UPDATE │ [4]... │     │
+│  └─────────────────────────────────────────────────┘     │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-### Comandos de Transação
+### Leader Election
 
-```mql
-BEGIN;
+Eleição automática de líder:
 
--- Operações...
+- **Election Timeout**: 150-300ms aleatório
+- **Term-based**: Cada eleição incrementa termo
+- **Majority**: Líder precisa de maioria de votos
 
-COMMIT;
--- ou
-ROLLBACK;
-```
+### Log Replication
+
+Replicação de operações:
+
+- **AppendEntries**: RPC para replicar logs
+- **Heartbeats**: Mensagens periódicas do líder
+- **Commit Index**: Coordenação de commit
+- **Consistency Check**: Verificação de integridade
 
 ---
 
@@ -580,25 +668,11 @@ data/
     │       └── data.json        # Documentos (JSON array)
     ├── wal/                    # Write-Ahead Log
     │   └── wal_*.log
-    └── sst/                    # SSTable files
-        └── sstable_L*.sst
-```
-
-### Exemplo de data.json
-
-```json
-[
-  {
-    "nome": "João Silva",
-    "idade": 30,
-    "email": "joao@email.com"
-  },
-  {
-    "nome": "Maria Santos",
-    "idade": 25,
-    "email": "maria@email.com"
-  }
-]
+    ├── sst/                    # SSTable files
+    │   └── sstable_L*.sst
+    └── raft/                   # Raft logs
+        ├── raft.log
+        └── state.json
 ```
 
 ---
@@ -624,34 +698,122 @@ data/
   - [x] Implementação B-Tree
   - [x] Suporte a índices únicos
   - [x] Index Manager
-- [x] Bug fixes
-  - [x] INIT DATABASE reconhecendo nome corretamente
-  - [x] INSERT com objetos funcionando
-  - [x] FIND retornando dados
-  - [x] Persistência entre sessões
 
-### v0.3.0
-- [ ] Transações ACID completas
-- [ ] MVCC com Snapshot Isolation
-- [ ] Suporte a múltiplas transações concorrentes
-- [ ] Write locks por documento
+### v0.3.0 ✅ (16/02/2026)
+- [x] **Transações ACID completas**
+  - [x] BEGIN/COMMIT/ROLLBACK
+  - [x] Persistência automática no commit
+- [x] **MVCC com Snapshot Isolation**
+  - [x] Snapshot por transação
+  - [x] Versionamento de documentos
+  - [x] Global version counter
+- [x] **Suporte a múltiplas transações concorrentes**
+  - [x] Multiple readers simultâneos
+  - [x] Write set tracking
+- [x] **Write locks por documento**
+  - [x] LockManager com locks exclusivos
+  - [x] Prevenção de write-write conflicts
 
-### v0.4.0
-- [ ] Replicação Raft
-- [ ] Cluster básico
-- [ ] Leader election
-- [ ] Log replication
+### v0.4.0 ✅ (16/02/2026)
+- [x] **Replicação Raft**
+  - [x] Implementação completa do algoritmo Raft
+  - [x] Log de replicação persistente
+  - [x] Term-based consistency
+- [x] **Cluster básico**
+  - [x] ClusterManager para gerenciar nós
+  - [x] HTTP transport para comunicação
+  - [x] Membership tracking
+- [x] **Leader Election**
+  - [x] Eleição automática quando sem líder
+  - [x] Random election timeout
+  - [x] Vote request/response
+- [x] **Log Replication**
+  - [x] AppendEntries para replicar logs
+  - [x] Heartbeat do líder
+  - [x] Commit index tracking
 
-### v0.5.0
-- [ ] Cluster estável
-- [ ] Otimizador de queries
-- [ ] Particionamento de dados
+### v0.5.0 ✅ (16/02/2026)
+- [x] **Otimizador de Queries**
+  - [x] QueryPlanner com análise de custo
+  - [x] Index tracking e seleção automática
+  - [x] Estimativa de custo por operação
+  - [x] Plano de execução otimizado
+- [x] **Particionamento de Dados (Sharding)**
+  - [x] ShardPlanner com hash-based distribution
+  - [x] Shard key configuration
+  - [x] Replicação entre shards
+  - [x] Rebalanceamento automático
+- [x] **Cluster Estável**
+  - [x] Failover automático
+  - [x] Health checks
+  - [x] Membership dinâmico
 
-### v1.0.0
-- [ ] Cluster production-ready
-- [ ] Plugins WASM
-- [ ] Segurança enterprise
-- [ ] Múltiplos storage engines
+### v0.5.0 ✅ (16/02/2026)
+- [x] **Otimizador de Queries**
+  - [x] QueryPlanner com análise de custo
+  - [x] Index tracking e seleção automática
+  - [x] Estimativa de custo por operação
+  - [x] Plano de execução otimizado
+- [x] **Particionamento de Dados (Sharding)**
+  - [x] ShardPlanner com hash-based distribution
+  - [x] Shard key configuration
+  - [x] Replicação entre shards
+  - [x] Rebalanceamento automático
+- [x] **Cluster Estável**
+  - [x] Failover automático
+  - [x] Health checks
+  - [x] Membership dinâmico
+
+### v1.0.0 ✅ (16/02/2026)
+- [x] **Cluster Production-Ready**
+  - [x] ClusterManagerV2 com alta disponibilidade
+  - [x] Health monitoring contínuo
+  - [x] Métricas de cluster
+  - [x] Quorum e fail-safe
+- [x] **Plugins System**
+  - [x] PluginManager com carregamento dinâmico
+  - [x] Funções built-in (upper, lower, length, json)
+  - [x] Agregações (sum, avg, min, max, count)
+  - [x] Transformações (base64 encode/decode)
+  - [x] Sistema de registry para descoberta
+- [x] **Enterprise Security**
+  - [x] Sistema avançado de roles e permissões
+  - [x] Autenticação com salt e hash
+  - [x] Gerenciamento de sessões
+  - [x] Políticas de segurança (allow/deny)
+  - [x] Sistema de auditoria completo
+- [x] **Múltiplos Storage Engines**
+  - [x] InMemoryDB - Engine puramente em memória
+  - [x] TieredDB - Engine com múltiplos níveis (como RocksDB)
+  - [x] Factory para criação de engines
+
+---
+
+## Exemplos de Projetos
+
+O MQL inclui vários exemplos práticos:
+
+### Exemplos de Scripts
+
+| Projeto | Descrição | Local |
+|---------|-----------|-------|
+| **Faculdade** | Sistema de gestão universitária | `examples/scripts/faculdade/` |
+| **Restaurante** | Controle de pedidos | `examples/scripts/restaurante/` |
+| **Notas** | Registro de notas escolares | `examples/scripts/notas/` |
+| **Formulário** | Sistema de formulários | `examples/scripts/formulario/` |
+| **Loja** | Catálogo de produtos | `examples/scripts/loja/` |
+
+### Projetos Completos
+
+| Projeto | Descrição | Local |
+|---------|-----------|-------|
+| **Cafeteria** | Sistema completo de cafeteria | `examples/projects/cafeteria/` |
+
+#### Executar Exemplo da Cafeteria
+
+```bash
+bash examples/projects/cafeteria/run_cafeteria.sh
+```
 
 ---
 
@@ -710,5 +872,5 @@ Apache License 2.0 — See [LICENSE](LICENSE)
 
 <p align="center">
   <strong>MQL — Modular Quantum Language</strong><br>
-  Banco de dados NoSQL moderno para aplicações contemporâneas
+  Banco de dados NoSQL moderno com transações ACID e cluster distribuído
 </p>
