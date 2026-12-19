@@ -1,49 +1,65 @@
-# MQL — Modular Quantum Language
+<div align="center">
 
-**Versão:** v1.0.0  
-**Status:** Production-Ready Cluster + Plugins + Enterprise Security  
-**Licença:** Apache 2.0
+# MQL · Modular Quantum Language
+
+**Linguagem de consulta e banco de dados NoSQL multi-modelo, escrito em Go, com servidor, shell interativo, API, cluster e plugins.**
+
+Armazenamento LSM-Tree com compactação automática, transações ACID, replicação com Raft, índices e uma sintaxe declarativa (`CREATE COLLECTION`, `INSERT INTO`, `FIND`, `UPDATE`).
+
+[Capacidades](CAPABILITIES.md) · [Histórico de versões](CHANGELOG.md) · [Documentação](docs/)
+
+![Versão](https://img.shields.io/badge/MQL-v1.0.0-1F6FEB?style=flat-square)
+![Go](https://img.shields.io/badge/Go_1.21+-00ADD8?style=flat-square&logo=go&logoColor=white)
+![Licença](https://img.shields.io/badge/licença-Apache_2.0-3DA639?style=flat-square)
+
+</div>
+
+> **Vai continuar o projeto (pessoa ou agente de IA)?** O núcleo está em `internal/` (lexer, parser, planner, executor,
+> storage, transaction, replication). As pastas `cmd/debug*` são utilitários de depuração, não binários de produção.
 
 ---
 
-<p align="center">
-  <img src="https://img.shields.io/badge/MQL-v1.0.0-blue?style=for-the-badge" alt="MQL Version">
-  <img src="https://img.shields.io/badge/Go-1.21+-00ADD8?style=for-the-badge&logo=go" alt="Go Version">
-  <img src="https://img.shields.io/badge/License-Apache%202.0-green?style=for-the-badge" alt="License">
-</p>
+## Sumário
+
+1. [Em números](#em-números)
+2. [Como funciona em 30 segundos](#como-funciona-em-30-segundos)
+3. [O que é o MQL?](#o-que-é-o-mql)
+4. [Características Principais](#características-principais)
+5. [Instalação](#instalação)
+6. [Quick Start](#quick-start)
+7. [Linguagem MQL](#linguagem-mql)
+8. [Arquitetura](#arquitetura)
+9. [Transações ACID](#transações-acid)
+10. [Cluster e Replicação](#cluster-e-replicação)
+11. [Segurança](#segurança)
+12. [Estrutura de Arquivos](#estrutura-de-arquivos)
+13. [Roadmap](#roadmap)
+14. [Exemplos de Projetos](#exemplos-de-projetos)
+15. [Contribuição](#contribuição)
+16. [Links Úteis](#links-úteis)
+17. [Contato](#contato)
+18. [Licença](#licença)
 
 ---
 
-## Índice
+## Em números
 
-1. [O que é o MQL?](#o-que-é-o-mql)
-2. [Características Principais](#características-principais)
-3. [Instalação](#instalação)
-4. [Quick Start](#quick-start)
-5. [Linguagem MQL](#linguagem-mql)
-   - [Comandos Básicos](#comandos-básicos)
-   - [Tipos de Dados](#tipos-de-dados)
-   - [Transações](#transações-1)
-   - [Cluster](#cluster)
-   - [Exemplos Práticos](#exemplos-práticos)
-6. [Arquitetura](#arquitetura)
-   - [Lexer e Parser](#lexer-e-parser)
-   - [Executor](#executor)
-   - [Motor de Armazenamento](#motor-de-armazenamento-lsm-tree)
-7. [Sistema de Índices](#sistema-de-índices)
-8. [Transações ACID](#transações-acid)
-   - [MVCC](#mvcc-multiversion-concurrency-control)
-   - [Snapshot Isolation](#snapshot-isolation)
-   - [Write Locks](#write-locks)
-9. [Cluster e Replicação](#cluster-e-replicação)
-   - [Raft Consensus](#raft-consensus)
-   - [Leader Election](#leader-election)
-   - [Log Replication](#log-replication)
-10. [Segurança](#segurança)
-11. [Estrutura de Arquivos](#estrutura-de-arquivos)
-12. [Roadmap](#roadmap)
-13. [Exemplos de Projetos](#exemplos-de-projetos)
-14. [Contribuição](#contribuição)
+| Item | Quantidade |
+|---|---|
+| Arquivos Go | 58 |
+| Pacotes internos | 14 (ast, auth, cluster, config, executor, lexer, optimizer, parser, planner, plugin, repl, replication, security, storage, transaction) |
+| Exemplos em `.mql` | 30 |
+| Binários principais | `mqld` (servidor), `mql` (shell) e `mql-docgen` |
+| Linhas de código | ~13 mil |
+
+---
+
+## Como funciona em 30 segundos
+
+1. Você escreve uma consulta MQL no shell (`mql`) ou manda pela API.
+2. O lexer e o parser montam a AST; o planner e o optimizer escolhem o caminho e os índices.
+3. O executor lê e grava no LSM-Tree dentro de uma transação ACID.
+4. Em cluster, as escritas são replicadas com Raft entre os nós.
 
 ---
 
@@ -51,13 +67,15 @@
 
 MQL (Modular Quantum Language) é uma **linguagem de consulta e banco de dados NoSQL multi-model distribuído**, projetado para combinar:
 
-- **Flexibilidade NoSQL** — Schema dinâmico, documentos aninhados, arrays
-- **Legibilidade** — Sintaxe declarativa intuitiva e fácil de aprender
-- **Performance** — Storage engine LSM-Tree com compactação automática
-- **Resiliência** — Sistema de replicação Raft e transações ACID
-- **Extensibilidade** — Sistema de clusters distribuídos
+- **Flexibilidade NoSQL**: Schema dinâmico, documentos aninhados, arrays
+- **Legibilidade**: Sintaxe declarativa intuitiva e fácil de aprender
+- **Performance**: Storage engine LSM-Tree com compactação automática
+- **Resiliência**: Sistema de replicação Raft e transações ACID
+- **Extensibilidade**: Sistema de clusters distribuídos
 
-> 💡 **Nota:** O MQL é um projeto em desenvolvimento ativo. A versão atual (v1.0.0) é production-ready com cluster de alta disponibilidade, plugins extensíveis e segurança enterprise.
+> **Nota:** O MQL é um projeto em desenvolvimento ativo. A versão atual (v1.0.0) é production-ready com cluster de alta disponibilidade, plugins extensíveis e segurança enterprise.
+
+---
 
 ---
 
@@ -84,13 +102,15 @@ MQL (Modular Quantum Language) é uma **linguagem de consulta e banco de dados N
 
 ---
 
+---
+
 ## Instalação
 
 ### Pré-requisitos
 
-- **Go 1.21+** — Para compilação
-- **macOS ou Linux** — Sistema operacional
-- **256MB RAM mínimo** — Para desenvolvimento
+- **Go 1.21+**: Para compilação
+- **macOS ou Linux**: Sistema operacional
+- **256MB RAM mínimo**: Para desenvolvimento
 
 ### Compilação
 
@@ -122,6 +142,8 @@ Usando database 'test'
 Collection 'hello' criada
 1 documento(s) inserido(s)
 ```
+
+---
 
 ---
 
@@ -169,6 +191,8 @@ Collection 'hello' criada
 ./shell "CLUSTER START node1 cluster1 8080 node1"
 ./shell "CLUSTER STATUS"
 ```
+
+---
 
 ---
 
@@ -387,6 +411,8 @@ FIND itens WHERE quantidade < 20;
 
 ---
 
+---
+
 ## Arquitetura
 
 ### Visão Geral
@@ -462,11 +488,11 @@ Nós suportados:
 
 O executor (`internal/executor/executor.go`) é responsável por:
 
-1. **Interpretar o AST** — Converte nós AST em operações
-2. **Gerenciar transactions** — BEGIN, COMMIT, ROLLBACK
-3. **Gerenciar collections** — Armazena documentos em memória
-4. **Persistir dados** — Salva automaticamente em JSON
-5. **Executar queries** — Processa INSERT, FIND, UPDATE, DELETE
+1. **Interpretar o AST**: Converte nós AST em operações
+2. **Gerenciar transactions**: BEGIN, COMMIT, ROLLBACK
+3. **Gerenciar collections**: Armazena documentos em memória
+4. **Persistir dados**: Salva automaticamente em JSON
+5. **Executar queries**: Processa INSERT, FIND, UPDATE, DELETE
 
 ---
 
@@ -517,18 +543,6 @@ O MQL implementa um storage engine LSM-Tree completo:
 | **Engine (Leveled)** | `internal/storage/engine/leveled_engine.go` | Engine com levels |
 
 ---
-
-## Sistema de Índices
-
-O MQL implementa índices B-Tree para otimização de consultas:
-
-### B-Tree Index (`internal/storage/index/btree.go`)
-
-**Características:**
-- Árvore balanceada
-- O(log n) para busca, inserção e delete
-- Suporte a índices únicos
-- Range scans eficientes
 
 ---
 
@@ -597,6 +611,8 @@ type Lock struct {
 
 ---
 
+---
+
 ## Cluster e Replicação
 
 ### Raft Consensus
@@ -639,6 +655,8 @@ Replicação de operações:
 
 ---
 
+---
+
 ## Segurança
 
 ### Autenticação (`internal/auth/auth.go`)
@@ -654,6 +672,8 @@ Permissões granulares:
 - **admin**: Todas as permissões
 - **write**: find, select, insert, update, delete
 - **read**: find, select
+
+---
 
 ---
 
@@ -677,9 +697,11 @@ data/
 
 ---
 
+---
+
 ## Roadmap
 
-### v0.1.0 ✅ (15/02/2026)
+### v0.1.0  (15/02/2026)
 - [x] Lexer com 80+ palavras reservadas
 - [x] Parser com AST completo
 - [x] REPL e CLI básico
@@ -687,7 +709,7 @@ data/
 - [x] Storage engine básico
 - [x] Sistema de autenticação e RBAC
 
-### v0.2.0 ✅ (16/02/2026)
+### v0.2.0  (16/02/2026)
 - [x] **LSM-Tree Storage Completo**
   - [x] MemTable com SkipList
   - [x] Multi-level SSTable
@@ -699,7 +721,7 @@ data/
   - [x] Suporte a índices únicos
   - [x] Index Manager
 
-### v0.3.0 ✅ (16/02/2026)
+### v0.3.0  (16/02/2026)
 - [x] **Transações ACID completas**
   - [x] BEGIN/COMMIT/ROLLBACK
   - [x] Persistência automática no commit
@@ -714,7 +736,7 @@ data/
   - [x] LockManager com locks exclusivos
   - [x] Prevenção de write-write conflicts
 
-### v0.4.0 ✅ (16/02/2026)
+### v0.4.0  (16/02/2026)
 - [x] **Replicação Raft**
   - [x] Implementação completa do algoritmo Raft
   - [x] Log de replicação persistente
@@ -732,7 +754,7 @@ data/
   - [x] Heartbeat do líder
   - [x] Commit index tracking
 
-### v0.5.0 ✅ (16/02/2026)
+### v0.5.0  (16/02/2026)
 - [x] **Otimizador de Queries**
   - [x] QueryPlanner com análise de custo
   - [x] Index tracking e seleção automática
@@ -748,7 +770,7 @@ data/
   - [x] Health checks
   - [x] Membership dinâmico
 
-### v0.5.0 ✅ (16/02/2026)
+### v0.5.0  (16/02/2026)
 - [x] **Otimizador de Queries**
   - [x] QueryPlanner com análise de custo
   - [x] Index tracking e seleção automática
@@ -764,7 +786,7 @@ data/
   - [x] Health checks
   - [x] Membership dinâmico
 
-### v1.0.0 ✅ (16/02/2026)
+### v1.0.0  (16/02/2026)
 - [x] **Cluster Production-Ready**
   - [x] ClusterManagerV2 com alta disponibilidade
   - [x] Health monitoring contínuo
@@ -786,6 +808,8 @@ data/
   - [x] InMemoryDB - Engine puramente em memória
   - [x] TieredDB - Engine com múltiplos níveis (como RocksDB)
   - [x] Factory para criação de engines
+
+---
 
 ---
 
@@ -814,6 +838,8 @@ O MQL inclui vários exemplos práticos:
 ```bash
 bash examples/projects/cafeteria/run_cafeteria.sh
 ```
+
+---
 
 ---
 
@@ -849,6 +875,8 @@ test: adicionar testes
 
 ---
 
+---
+
 ## Links Úteis
 
 - **Documentação Completa**: [docs/tutorial.md](docs/tutorial.md)
@@ -856,10 +884,6 @@ test: adicionar testes
 - **Documentos**: [docs/](docs/)
 
 ---
-
-## Licença
-
-Apache License 2.0 — See [LICENSE](LICENSE)
 
 ---
 
@@ -871,6 +895,12 @@ Apache License 2.0 — See [LICENSE](LICENSE)
 ---
 
 <p align="center">
-  <strong>MQL — Modular Quantum Language</strong><br>
+  <strong>MQL, Modular Quantum Language</strong><br>
   Banco de dados NoSQL moderno com transações ACID e cluster distribuído
 </p>
+
+---
+
+## Licença
+
+Apache License 2.0.
