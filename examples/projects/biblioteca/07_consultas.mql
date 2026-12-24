@@ -1,0 +1,36 @@
+USE biblioteca;
+
+-- Consultar todos os livros
+FIND livros;
+
+-- Consultar todos os autores
+FIND autores;
+
+-- Consultar todos os usuários
+FIND usuarios;
+
+-- Consultar categorias
+FIND categorias;
+
+-- Consultar editoras
+FIND editoras;
+
+-- Consultar empréstimos ativos
+FIND emprestimos WHERE status = "ativo";
+
+-- Consultar livros disponíveis
+FIND livros WHERE quantidade_disponivel > 0;
+
+-- Consultar livros por categoria
+FIND livros WHERE categoria_nome = "Ficção";
+
+-- Consultar livros por autor
+FIND livros WHERE autor_nome = "Machado de Assis";
+
+-- Consultar usuários alunos
+FIND usuarios WHERE tipo = "aluno";
+
+-- Consultar professores
+FIND usuarios WHERE tipo = "professor";
+
+SELECT "Consultas executadas com sucesso!";

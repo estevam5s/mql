@@ -1,0 +1,11 @@
+INSERT INTO produtos { codigo: "ELEC001", nome: "Notebook Dell 15", preco_venda: 3499.00, quantidade_estoque: 15 }
+INSERT INTO produtos { codigo: "ELEC002", nome: "Mouse Wireless", preco_venda: 49.90, quantidade_estoque: 150 }
+INSERT INTO produtos { codigo: "ELEC003", nome: "Teclado Mecanico", preco_venda: 299.00, quantidade_estoque: 25 }
+INSERT INTO produtos { codigo: "ESCR001", nome: "Cadeira Executiva", preco_venda: 599.00, quantidade_estoque: 8 }
+INSERT INTO produtos { codigo: "ESCR002", nome: "Mesa Retangular", preco_venda: 299.00, quantidade_estoque: 12 }
+INSERT INTO produtos { codigo: "ESCR003", nome: "Monitor LED 24", preco_venda: 699.00, quantidade_estoque: 3 }
+INSERT INTO produtos { codigo: "PAPEL001", nome: "Resma Papel A4", preco_venda: 24.90, quantidade_estoque: 200 }
+INSERT INTO produtos { codigo: "PAPEL002", nome: "Caneta Kit 50", preco_venda: 45.00, quantidade_estoque: 80 }
+INSERT INTO produtos { codigo: "PAPEL003", nome: "Caderno 200fl", preco_venda: 15.90, quantidade_estoque: 300 }
+INSERT INTO produtos { codigo: "PAPEL004", nome: "Grampeador", preco_venda: 24.90, quantidade_estoque: 45 }
+SELECT "Produtos inseridos!"

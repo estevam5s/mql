@@ -1,0 +1,42 @@
+-- Gestao de Estoque - Script Simplificado
+
+USE gestao_estoque;
+
+-- Categorias
+INSERT INTO categorias { nome: "Eletronicos", descricao: "Aparelhos eletronicos", ativo: true };
+INSERT INTO categorias { nome: "Informatica", descricao: "Computadores e acessorios", ativo: true };
+INSERT INTO categorias { nome: "Escritorio", descricao: "Materiais de escritorio", ativo: true };
+INSERT INTO categorias { nome: "Moveis", descricao: "Moveis e ergonomia", ativo: true };
+INSERT INTO categorias { nome: "Papelaria", descricao: "Papeis e materiais escolares", ativo: true };
+
+-- Fornecedores
+INSERT INTO fornecedores { nome: "Tech Distribuidora", cnpj: "12.345.678/0001-90", email: "contato@tech.com.br", telefone: "1133334444", ativo: true };
+INSERT INTO fornecedores { nome: "Office Brasil", cnpj: "23.456.789/0001-01", email: "vendas@office.com.br", telefone: "2122223333", ativo: true };
+INSERT INTO fornecedores { nome: "Papel & Cia", cnpj: "34.567.890/0001-12", email: "comercial@papelcia.com.br", telefone: "4144445555", ativo: true };
+
+-- Produtos
+INSERT INTO produtos { codigo: "ELEC001", nome: "Notebook Dell 15", categoria_nome: "Informatica", fornecedor_nome: "Tech Distribuidora", preco_custo: 2800.00, preco_venda: 3499.00, quantidade_estoque: 15, quantidade_minima: 5, ativo: true };
+INSERT INTO produtos { codigo: "ELEC002", nome: "Mouse Wireless Logitech", categoria_nome: "Informatica", fornecedor_nome: "Tech Distribuidora", preco_custo: 25.00, preco_venda: 49.90, quantidade_estoque: 150, quantidade_minima: 20, ativo: true };
+INSERT INTO produtos { codigo: "ELEC003", nome: "Teclado Mecanico HyperX", categoria_nome: "Informatica", fornecedor_nome: "Tech Distribuidora", preco_custo: 180.00, preco_venda: 299.00, quantidade_estoque: 25, quantidade_minima: 10, ativo: true };
+INSERT INTO produtos { codigo: "ESCR001", nome: "Cadeira Executiva", categoria_nome: "Moveis", fornecedor_nome: "Office Brasil", preco_custo: 350.00, preco_venda: 599.00, quantidade_estoque: 8, quantidade_minima: 3, ativo: true };
+INSERT INTO produtos { codigo: "ESCR002", nome: "Mesa Retangular 1.2m", categoria_nome: "Moveis", fornecedor_nome: "Office Brasil", preco_custo: 180.00, preco_venda: 299.00, quantidade_estoque: 12, quantidade_minima: 5, ativo: true };
+INSERT INTO produtos { codigo: "ESCR003", nome: "Monitor LED 24 pol", categoria_nome: "Eletronicos", fornecedor_nome: "Tech Distribuidora", preco_custo: 450.00, preco_venda: 699.00, quantidade_estoque: 3, quantidade_minima: 5, ativo: true };
+INSERT INTO produtos { codigo: "PAPEL001", nome: "Resma Papel A4", categoria_nome: "Papelaria", fornecedor_nome: "Papel & Cia", preco_custo: 15.00, preco_venda: 24.90, quantidade_estoque: 200, quantidade_minima: 50, ativo: true };
+INSERT INTO produtos { codigo: "PAPEL002", nome: "Caneta Kit 50 cores", categoria_nome: "Papelaria", fornecedor_nome: "Papel & Cia", preco_custo: 25.00, preco_venda: 45.00, quantidade_estoque: 80, quantidade_minima: 20, ativo: true };
+INSERT INTO produtos { codigo: "PAPEL003", nome: "Caderno 200 folhas", categoria_nome: "Papelaria", fornecedor_nome: "Papel & Cia", preco_custo: 8.00, preco_venda: 15.90, quantidade_estoque: 300, quantidade_minima: 50, ativo: true };
+INSERT INTO produtos { codigo: "PAPEL004", nome: "Grampeador 30 fl", categoria_nome: "Papelaria", fornecedor_nome: "Office Brasil", preco_custo: 12.00, preco_venda: 24.90, quantidade_estoque: 45, quantidade_minima: 15, ativo: true };
+
+-- Movimentacoes
+INSERT INTO movimentacoes { produto_codigo: "ELEC001", produto_nome: "Notebook Dell 15", tipo: "entrada", operacao: "compra", quantidade: 10, preco_unitario: 2800.00, valor_total: 28000.00, nota_fiscal: "NF-001" };
+INSERT INTO movimentacoes { produto_codigo: "ELEC002", produto_nome: "Mouse Wireless", tipo: "entrada", operacao: "compra", quantidade: 100, preco_unitario: 25.00, valor_total: 2500.00, nota_fiscal: "NF-002" };
+INSERT INTO movimentacoes { produto_codigo: "ESCR001", produto_nome: "Cadeira Executiva", tipo: "entrada", operacao: "compra", quantidade: 20, preco_unitario: 350.00, valor_total: 7000.00, nota_fiscal: "NF-003" };
+INSERT INTO movimentacoes { produto_codigo: "PAPEL001", produto_nome: "Resma Papel A4", tipo: "entrada", operacao: "compra", quantidade: 500, preco_unitario: 15.00, valor_total: 7500.00, nota_fiscal: "NF-004" };
+INSERT INTO movimentacoes { produto_codigo: "ESCR003", produto_nome: "Monitor LED 24", tipo: "entrada", operacao: "compra", quantidade: 15, preco_unitario: 450.00, valor_total: 6750.00, nota_fiscal: "NF-005" };
+
+INSERT INTO movimentacoes { produto_codigo: "ELEC001", produto_nome: "Notebook Dell 15", tipo: "saida", operacao: "venda", quantidade: 2, preco_unitario: 3499.00, valor_total: 6998.00, nota_fiscal: "NF-5001", cliente: "Empresa ABC" };
+INSERT INTO movimentacoes { produto_codigo: "ELEC002", produto_nome: "Mouse Wireless", tipo: "saida", operacao: "venda", quantidade: 30, preco_unitario: 49.90, valor_total: 1497.00, nota_fiscal: "NF-5002", cliente: "Diversos" };
+INSERT INTO movimentacoes { produto_codigo: "ESCR001", produto_nome: "Cadeira Executiva", tipo: "saida", operacao: "venda", quantidade: 5, preco_unitario: 599.00, valor_total: 2995.00, nota_fiscal: "NF-5003", cliente: "Escritorio Silva" };
+INSERT INTO movimentacoes { produto_codigo: "PAPEL001", produto_nome: "Resma Papel A4", tipo: "saida", operacao: "venda", quantidade: 100, preco_unitario: 24.90, valor_total: 2490.00, nota_fiscal: "NF-5004", cliente: "Papelaria Central" };
+INSERT INTO movimentacoes { produto_codigo: "ESCR003", produto_nome: "Monitor LED 24", tipo: "saida", operacao: "venda", quantidade: 8, preco_unitario: 699.00, valor_total: 5592.00, nota_fiscal: "NF-5005", cliente: "Tech Solutions" };
+
+SELECT "Banco inicializado com sucesso!" AS resultado;

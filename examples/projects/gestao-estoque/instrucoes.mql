@@ -1,0 +1,24 @@
+-- ============================================================
+-- PROJETO GESTÃO DE ESTOQUE - MQL
+-- Script Completo de Inicialização
+-- ============================================================
+
+USE gestao_estoque
+
+-- Criar coleções
+CREATE COLLECTION categorias
+CREATE COLLECTION fornecedores  
+CREATE COLLECTION produtos
+CREATE COLLECTION movimentacoes
+
+-- Categorias (inseridas via código)
+-- Eletrônicos, Informática, Escritório, Móveis, Papelaria
+
+-- Fornecedores
+-- Tech Distribuidora, Office Brasil, Papel & Cia
+
+-- Produtos (10 itens)
+-- Notebook, Mouse, Teclado, Cadeira, Mesa, Monitor, Papel, Caneta, Caderno, Grampeador
+
+-- Movimentações (8 registros)
+-- 5 entradas, 3 saídas

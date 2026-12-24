@@ -1,0 +1,9 @@
+INSERT INTO movimentacoes { produto_codigo: "ELEC001", tipo: "entrada", quantidade: 10, valor_total: 28000 }
+INSERT INTO movimentacoes { produto_codigo: "ELEC002", tipo: "entrada", quantidade: 100, valor_total: 2500 }
+INSERT INTO movimentacoes { produto_codigo: "ESCR001", tipo: "entrada", quantidade: 20, valor_total: 7000 }
+INSERT INTO movimentacoes { produto_codigo: "PAPEL001", tipo: "entrada", quantidade: 500, valor_total: 7500 }
+INSERT INTO movimentacoes { produto_codigo: "ELEC001", tipo: "saida", quantidade: 2, valor_total: 6998 }
+INSERT INTO movimentacoes { produto_codigo: "ELEC002", tipo: "saida", quantidade: 30, valor_total: 1497 }
+INSERT INTO movimentacoes { produto_codigo: "ESCR001", tipo: "saida", quantidade: 5, valor_total: 2995 }
+INSERT INTO movimentacoes { produto_codigo: "PAPEL001", tipo: "saida", quantidade: 100, valor_total: 2490 }
+SELECT "Movimentacoes inseridas!"

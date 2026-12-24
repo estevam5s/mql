@@ -1,0 +1,15 @@
+USE biblioteca;
+
+-- Inserir empréstimos
+INSERT INTO emprestimos { livro_titulo: "Dom Casmurro", usuario_nome: "João Silva Santos", data_emprestimo: "2025-02-01", data_devolucao_prevista: "2025-02-15", status: "ativo" };
+INSERT INTO emprestimos { livro_titulo: "O Alquimista", usuario_nome: "Maria Oliveira Costa", data_emprestimo: "2025-02-02", data_devolucao_prevista: "2025-02-16", status: "ativo" };
+INSERT INTO emprestimos { livro_titulo: "1984", usuario_nome: "Pedro Souza Lima", data_emprestimo: "2025-02-03", data_devolucao_prevista: "2025-02-17", status: "ativo" };
+INSERT INTO emprestimos { livro_titulo: "Clean Code", usuario_nome: "Ana Paula Rodrigues", data_emprestimo: "2025-02-04", data_devolucao_prevista: "2025-02-18", status: "ativo" };
+INSERT INTO emocartoes { livro_titulo: "O Hobbit", usuario_nome: "Juliana Martins Alves", data_emprestimo: "2025-02-05", data_devolucao_prevista: "2025-02-19", status: "ativo" };
+INSERT INTO emprestimos { livro_titulo: "Grande Sertão: Veredas", usuario_nome: "Roberto Carlos Gomes", data_emprestimo: "2025-02-06", data_devolucao_prevista: "2025-02-20", status: "ativo" };
+INSERT INTO emocartoes { livro_titulo: "Fundação", usuario_nome: "Fernanda Lima Santos", data_emprestimo: "2025-01-10", data_devolucao_prevista: "2025-01-24", data_devolucao_real: "2025-01-23", status: "devolvido" };
+INSERT INTO emprestimos { livro_titulo: "Memórias Póstumas de Brás Cubas", usuario_nome: "Ricardo Almeida Souza", data_emprestimo: "2025-01-15", data_devolucao_prevista: "2025-01-29", data_devolucao_real: "2025-01-28", status: "devolvido" };
+INSERT INTO emprestimos { livro_titulo: "A Hora da Estrela", usuario_nome: "Patricia Costa Oliveira", data_emprestimo: "2025-01-20", data_devolucao_prevista: "2025-02-03", data_devolucao_real: "2025-02-02", status: "devolvido" };
+INSERT INTO emocartoes { livro_titulo: "Python para Análise de Dados", usuario_nome: "João Silva Santos", data_emprestimo: "2025-01-25", data_devolucao_prevista: "2025-02-08", data_devolucao_real: "2025-02-07", status: "devolvido" };
+
+SELECT "Empréstimos inseridos com sucesso!";

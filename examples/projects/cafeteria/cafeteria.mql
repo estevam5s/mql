@@ -1,0 +1,268 @@
+# Script MQL - Sistema de Gestão de Cafeteria
+# ===========================================
+# Sistema completo para gerenciamento de cafeteria
+# Inclui: produtos, clientes, pedidos, estoque, funcionários, fornecedores e faturamento
+
+# Inicializar banco de dados
+INIT DATABASE cafeteria;
+
+# Selecionar banco
+USE cafeteria;
+
+# ================================================
+# COLEÇÕES PRINCIPAIS
+# ================================================
+CREATE COLLECTION categorias;
+CREATE COLLECTION produtos;
+CREATE COLLECTION clientes;
+CREATE COLLECTION pedidos;
+CREATE COLLECTION itens_pedido;
+CREATE COLLECTION funcionarios;
+CREATE COLLECTION fornecedores;
+CREATE COLLECTION estoque;
+CREATE COLLECTION mesas;
+CREATE COLLECTION caixa;
+CREATE COLLECTION relatorios;
+
+# ================================================
+# CATEGORIAS DE PRODUTOS
+# ================================================
+INSERT INTO categorias ({id: 1, nome: 'Cafés', descricao: 'Bebidas à base de café', ativo: true});
+INSERT INTO categorias ({id: 2, nome: 'Chás', descricao: 'Chás diversos', ativo: true});
+INSERT INTO categorias ({id: 3, nome: 'Bebidas Geladas', descricao: 'Refrigerantes, sucos, águas', ativo: true});
+INSERT INTO categorias ({id: 4, nome: 'Lanches', descricao: 'Sanduíches, salgados', ativo: true});
+INSERT INTO categorias ({id: 5, nome: 'Doces', descricao: 'Bolos, tortas, sobremesas', ativo: true});
+INSERT INTO categorias ({id: 6, nome: 'Padaria', descricao: 'Pães, croissants, brioches', ativo: true});
+INSERT INTO categorias ({id: 7, nome: 'Café em Grãos', descricao: 'Café para levar/torrado', ativo: true});
+INSERT INTO categorias ({id: 8, nome: 'Acessórios', descricao: 'Canecas, copos, produtos relacionados', ativo: true});
+
+# ================================================
+# FORNECEDORES
+# ================================================
+INSERT INTO fornecedores ({cnpj: '11111111000111', razao_social: 'Café Brasil Torrado Ltda', nome_fantasia: 'Café Brasil', telefone: '1133334444', email: 'vendas@cafeBrasil.com.br', cidade: 'São Paulo', estado: 'SP', categoria: 'café', prazo_pgto: 30, rating: 5});
+
+INSERT INTO fornecedores ({cnpj: '22222222000222', razao_social: 'Padaria Artesanal São Paulo Ltda', nome_fantasia: 'Padaria Artesanal', telefone: '1133335555', email: 'contato@padariaArtesanal.com.br', cidade: 'São Paulo', estado: 'SP', categoria: 'padaria', prazo_pgto: 15, rating: 4});
+
+INSERT INTO fornecedores ({cnpj: '33333333000333', razao_social: 'Laticínios do Vale Ltda', nome_fantasia: 'Laticínios Vale', telefone: '1133336666', email: 'vendas@laticiniosVale.com.br', cidade: 'Campinas', estado: 'SP', categoria: 'laticínios', prazo_pgto: 21, rating: 5});
+
+INSERT INTO fornecedores ({cnpj: '44444444000444', razao_social: 'Distribuidora de Bebidas Rápido Ltda', nome_fantasia: 'Bebidas Rápido', telefone: '1133337777', email: 'vendas@bebidasRapido.com.br', cidade: 'São Paulo', estado: 'SP', categoria: 'bebidas', prazo_pgto: 7, rating: 3});
+
+INSERT INTO fornecedores ({cnpj: '55555555000555', razao_social: 'Casa do Açougue Ltda', nome_fantasia: 'Casa do Açougue', telefone: '1133338888', email: 'vendas@casadoacougue.com.br', cidade: 'São Paulo', estado: 'SP', categoria: 'carnes', prazo_pgto: 15, rating: 4});
+
+# ================================================
+# PRODUTOS
+# ================================================
+# Cafés
+INSERT INTO produtos ({sku: 'CAF001', nome: 'Café Expresso', descricao: 'Café puro, 30ml', categoria: 'Cafés', preco_custo: 1.50, preco_venda: 6.00, estoque: 100, unidade: 'unidade', fornecedor: '11111111000111', ativo: true});
+
+INSERT INTO produtos ({sku: 'CAF002', nome: 'Café Latte', descricao: 'Café com leite, 300ml', categoria: 'Cafés', preco_custo: 2.50, preco_venda: 12.00, estoque: 100, unidade: 'unidade', fornecedor: '11111111000111', ativo: true});
+
+INSERT INTO produtos ({sku: 'CAF003', nome: 'Cappuccino', descricao: 'Café com leite e chocolate, 350ml', categoria: 'Cafés', preco_custo: 3.00, preco_venda: 14.00, estoque: 100, unidade: 'unidade', fornecedor: '11111111000111', ativo: true});
+
+INSERT INTO produtos ({sku: 'CAF004', nome: 'Mocha', descricao: 'Café com chocolate e leite, 400ml', categoria: 'Cafés', preco_custo: 3.50, preco_venda: 16.00, estoque: 80, unidade: 'unidade', fornecedor: '11111111000111', ativo: true});
+
+INSERT INTO produtos ({sku: 'CAF005', nome: 'Macchiato', descricao: 'Café com espuma de leite, 150ml', categoria: 'Cafés', preco_custo: 2.00, preco_venda: 9.00, estoque: 100, unidade: 'unidade', fornecedor: '11111111000111', ativo: true});
+
+INSERT INTO produtos ({sku: 'CAF006', nome: 'Affogato', descricao: 'Café expresso com sorvete', categoria: 'Cafés', preco_custo: 4.00, preco_venda: 18.00, estoque: 50, unidade: 'unidade', fornecedor: '11111111000111', ativo: true});
+
+INSERT INTO produtos ({sku: 'CAF007', nome: 'Café Cold Brew', descricao: 'Café gelado, 350ml', categoria: 'Cafés', preco_custo: 3.00, preco_venda: 14.00, estoque: 60, unidade: 'unidade', fornecedor: '11111111000111', ativo: true});
+
+INSERT INTO produtos ({sku: 'CAF008', nome: 'Flat White', descricao: 'Café com leite microfoam, 250ml', categoria: 'Cafés', preco_custo: 2.80, preco_venda: 13.00, estoque: 80, unidade: 'unidade', fornecedor: '11111111000111', ativo: true});
+
+# Chás
+INSERT INTO produtos ({sku: 'CHA001', nome: 'Chá Verde', descricao: 'Chá verde tradicional, 300ml', categoria: 'Chás', preco_custo: 0.80, preco_venda: 8.00, estoque: 100, unidade: 'unidade', fornecedor: '44444444000444', ativo: true});
+
+INSERT INTO produtos ({sku: 'CHA002', nome: 'Chá Preto', descricao: 'Chá preto tradicional, 300ml', categoria: 'Chás', preco_custo: 0.70, preco_venda: 7.00, estoque: 100, unidade: 'unidade', fornecedor: '44444444000444', ativo: true});
+
+INSERT INTO produtos ({sku: 'CHA003', nome: 'Chá de Frutas', descricao: 'Chá de frutas vermelhas, 350ml', categoria: 'Chás', preco_custo: 1.50, preco_venda: 12.00, estoque: 80, unidade: 'unidade', fornecedor: '44444444000444', ativo: true});
+
+# Bebidas Geladas
+INSERT INTO produtos ({sku: 'BG001', nome: 'Refrigerante Lata', descricao: 'Coca-Cola, Guaraná, Sprite', categoria: 'Bebidas Geladas', preco_custo: 2.50, preco_venda: 7.00, estoque: 100, unidade: 'unidade', fornecedor: '44444444000444', ativo: true});
+
+INSERT INTO produtos ({sku: 'BG002', nome: 'Suco Natural', descricao: 'Laranja, Limão, Manga, UVA', categoria: 'Bebidas Geladas', preco_custo: 3.00, preco_venda: 12.00, estoque: 80, unidade: 'unidade', fornecedor: '44444444000444', ativo: true});
+
+INSERT INTO produtos ({sku: 'BG003', nome: 'Água Mineral', descricao: 'Com/sem gás, 500ml', categoria: 'Bebidas Geladas', preco_custo: 1.00, preco_venda: 5.00, estoque: 200, unidade: 'unidade', fornecedor: '44444444000444', ativo: true});
+
+INSERT INTO produtos ({sku: 'BG004', nome: 'Milkshake', descricao: 'Morango, Chocolate, Baunilha', categoria: 'Bebidas Geladas', preco_custo: 4.00, preco_venda: 18.00, estoque: 50, unidade: 'unidade', fornecedor: '33333333000333', ativo: true});
+
+# Lanches
+INSERT INTO produtos ({sku: 'LAN001', nome: 'Sanduíche Natural', descricao: 'Pão integral, frango, alface, tomate', categoria: 'Lanches', preco_custo: 5.00, preco_venda: 18.00, estoque: 30, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+INSERT INTO produtos ({sku: 'LAN002', nome: 'Baguete', descricao: 'Pão francês, presunto, queijo', categoria: 'Lanches', preco_custo: 4.00, preco_venda: 15.00, estoque: 40, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+INSERT INTO produtos ({sku: 'LAN003', nome: 'Croissant', descricao: 'Croissant de presunto e queijo', categoria: 'Lanches', preco_custo: 3.50, preco_venda: 14.00, estoque: 25, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+INSERT INTO produtos ({sku: 'LAN004', nome: 'Pão de Queijo', descricao: 'Pão de queijo mineiro, 50g', categoria: 'Lanches', preco_custo: 1.50, preco_venda: 6.00, estoque: 100, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+INSERT INTO produtos ({sku: 'LAN005', nome: 'Torrada', descricao: 'Pão torrado com manteiga e geleia', categoria: 'Lanches', preco_custo: 2.00, preco_venda: 10.00, estoque: 60, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+# Doces
+INSERT INTO produtos ({sku: 'DOC001', nome: 'Bolo de Chocolate', descricao: 'Fatia de bolo de chocolate', categoria: 'Doces', preco_custo: 3.00, preco_venda: 12.00, estoque: 20, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+INSERT INTO produtos ({sku: 'DOC002', nome: 'Torta Holandesa', descricao: 'Fatia de torta holandesa', categoria: 'Doces', preco_custo: 4.00, preco_venda: 15.00, estoque: 15, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+INSERT INTO produtos ({sku: 'DOC003', nome: 'Pudim de Leite', descricao: 'Pudim de leite condensado', categoria: 'Doces', preco_custo: 2.50, preco_venda: 10.00, estoque: 25, unidade: 'unidade', fornecedor: '33333333000333', ativo: true});
+
+INSERT INTO produtos ({sku: 'DOC004', nome: 'Brigadeiro', descricao: 'Bombom de chocolate, 3 unidades', categoria: 'Doces', preco_custo: 2.00, preco_venda: 8.00, estoque: 50, unidade: 'unidade', fornecedor: '33333333000333', ativo: true});
+
+INSERT INTO produtos ({sku: 'DOC005', nome: 'Cheesecake', descricao: 'Fatia de cheesecake de morango', categoria: 'Doces', preco_custo: 5.00, preco_venda: 18.00, estoque: 12, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+# Padaria
+INSERT INTO produtos ({sku: 'PAD001', nome: 'Pão Francês', descricao: 'Pão francês quentinho', categoria: 'Padaria', preco_custo: 0.80, preco_venda: 3.00, estoque: 100, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+INSERT INTO produtos ({sku: 'PAD002', nome: 'Croissant', descricao: 'Croissant de manteiga', categoria: 'Padaria', preco_custo: 2.00, preco_venda: 8.00, estoque: 30, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+INSERT INTO produtos ({sku: 'PAD003', nome: 'Brioche', descricao: 'Pão brioche defumado', categoria: 'Padaria', preco_custo: 3.00, preco_venda: 12.00, estoque: 20, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+INSERT INTO produtos ({sku: 'PAD004', nome: 'Pão de Ciabatta', descricao: 'Pão italiano Ciabatta', categoria: 'Padaria', preco_custo: 2.50, preco_venda: 10.00, estoque: 25, unidade: 'unidade', fornecedor: '22222222000222', ativo: true});
+
+# Café em Grãos
+INSERT INTO produtos ({sku: 'GRA001', nome: 'Café em Grãos 250g', descricao: 'Café brasileiro torrado, 250g', categoria: 'Café em Grãos', preco_custo: 12.00, preco_venda: 35.00, estoque: 40, unidade: 'pacote', fornecedor: '11111111000111', ativo: true});
+
+INSERT INTO produtos ({sku: 'GRA002', nome: 'Café em Grãos 500g', descricao: 'Café brasileiro torrado, 500g', categoria: 'Café em Grãos', preco_custo: 22.00, preco_venda: 60.00,estoque: 25, unidade: 'pacote', fornecedor: '11111111000111', ativo: true});
+
+INSERT INTO produtos ({sku: 'GRA003', nome: 'Café Premium 250g', descricao: 'Café especial gourmet, 250g', categoria: 'Café em Grãos', preco_custo: 25.00, preco_venda: 75.00, estoque: 15, unidade: 'pacote', fornecedor: '11111111000111', ativo: true});
+
+# Acessórios
+INSERT INTO produtos ({sku: 'ACE001', nome: 'Caneca Personalizada', descricao: 'Caneca branca para personalizada', categoria: 'Acessórios', preco_custo: 5.00, preco_venda: 25.00, estoque: 30, unidade: 'unidade', fornecedor: '44444444000444', ativo: true});
+
+INSERT INTO produtos ({sku: 'ACE002', nome: 'Copo de Vidro', descricao: 'Copo de vidro para café', categoria: 'Acessórios', preco_custo: 3.00, preco_venda: 15.00, estoque: 40, unidade: 'unidade', fornecedor: '44444444000444', ativo: true});
+
+# ================================================
+# CLIENTES
+# ================================================
+INSERT INTO clientes ({cpf: '11122233344', nome: 'João Silva Santos', email: 'joao.silva@email.com', telefone: '11988887777', cidade: 'São Paulo', estado: 'SP', tipo: 'pf', credito: 500.00, pontos: 150, fidelidade: 'ouro', data_cadastro: '2023-01-15', ativo: true});
+
+INSERT INTO clientes ({cpf: '22233344455', nome: 'Maria Oliveira Lima', email: 'maria.oliveira@email.com', telefone: '11988887778', cidade: 'São Paulo', estado: 'SP', tipo: 'pf', credito: 300.00, pontos: 80, fidelidade: 'prata', data_cadastro: '2023-03-20', ativo: true});
+
+INSERT INTO clientes ({cpf: '33344455566', nome: 'Pedro Costa Almeida', email: 'pedro.costa@email.com', telefone: '11988887779', cidade: 'Campinas', estado: 'SP', tipo: 'pf', credito: 200.00, pontos: 45, fidelidade: 'bronze', data_cadastro: '2023-05-10', ativo: true});
+
+INSERT INTO clientes ({cpf: '44455566677', nome: 'Ana Rodrigues Ferreira', email: 'ana.ferreira@email.com', telefone: '11988887770', cidade: 'São Paulo', estado: 'SP', tipo: 'pf', credito: 800.00, pontos: 250, fidelidade: 'ouro', data_cadastro: '2022-11-05', ativo: true});
+
+INSERT INTO clientes ({cpf: '55566677788', nome: 'Carlos Eduardo Silva', email: 'carlos.eduardo@email.com', telefone: '11988887771', cidade: 'São Paulo', estado: 'SP', tipo: 'pf', credito: 150.00, pontos: 20, fidelidade: 'bronze', data_cadastro: '2024-01-10', ativo: true});
+
+INSERT INTO clientes ({cpf: '66677788899', nome: 'Fernanda Lima Santos', email: 'fernanda.lima@email.com', telefone: '11988887772', cidade: 'Rio de Janeiro', estado: 'RJ', tipo: 'pf', credito: 400.00, pontos: 120, fidelidade: 'prata', data_cadastro: '2023-07-22', ativo: true});
+
+INSERT INTO clientes ({cpf: '77788899900', nome: 'Roberto Carlos Oliveira', email: 'roberto.carlos@email.com', telefone: '11988887773', cidade: 'São Paulo', estado: 'SP', tipo: 'pf', credito: 600.00, pontos: 200, fidelidade: 'ouro', data_cadastro: '2022-08-15', ativo: true});
+
+INSERT INTO clientes ({cpf: '88899900011', nome: 'Juliana Aparecida Costa', email: 'juliana.aparecida@email.com', telefone: '11988887774', cidade: 'Santo André', estado: 'SP', tipo: 'pf', credito: 250.00, pontos: 60, fidelidade: 'prata', data_cadastro: '2023-09-30', ativo: true});
+
+INSERT INTO clientes ({cnpj: '12345678000100', nome_fantasia: 'Empresa Tech Solutions', razao_social: 'Tech Solutions Tecnologia Ltda', email: 'contato@techsolutions.com.br', telefone: '1133339999', cidade: 'São Paulo', estado: 'SP', tipo: 'pj', limite: 5000.00, contato: 'Carlos Silva', data_cadastro: '2022-06-01', ativo: true});
+
+INSERT INTO clientes ({cnpj: '23456789000111', nome_fantasia: 'Instituto Educação', razao_social: 'Instituto Educação Superior Ltda', email: 'adm@institutoEducacao.com.br', telefone: '1133338888', cidade: 'São Paulo', estado: 'SP', tipo: 'pj', limite: 3000.00, contato: 'Profa. Maria', data_cadastro: '2022-09-15', ativo: true});
+
+# ================================================
+# FUNCIONÁRIOS
+# ================================================
+INSERT INTO funcionarios ({cpf: '11111111111', nome: 'Carlos Alberto Santos', cargo: 'Gerente', telefone: '11990001111', email: 'carlos.gerente@cafeteria.com', salario: 4500.00, admissao: '2022-01-15', turno: 'Integral', ativo: true});
+
+INSERT INTO funcionarios ({cpf: '22222222222', nome: 'Mariana Oliveira Costa', cargo: 'Barista', telefone: '11990002222', email: 'mariana.barista@cafeteria.com', salario: 2200.00, admissao: '2022-03-20', turno: 'Manhã', ativo: true});
+
+INSERT INTO funcionarios ({cpf: '33333333333', nome: 'Roberto Lima Silva', cargo: 'Barista', telefone: '11990003333', email: 'roberto.barista@cafeteria.com', salario: 2200.00, admissao: '2022-05-10', turno: 'Tarde', ativo: true});
+
+INSERT INTO funcionarios ({cpf: '44444444444', nome: 'Fernanda Souza Santos', cargo: 'Atendente', telefone: '11990004444', email: 'fernanda.atendente@cafeteria.com', salario: 1800.00, admissao: '2023-01-10', turno: 'Manhã', ativo: true});
+
+INSERT INTO funcionarios ({cpf: '55555555555', nome: 'Pedro Henrique Oliveira', cargo: 'Cozinheiro', telefone: '11990005555', email: 'pedro.cozinheiro@cafeteria.com', salario: 2500.00, admissao: '2022-08-01', turno: 'Integral', ativo: true});
+
+INSERT INTO funcionarios ({cpf: '66666666666', nome: 'Ana Paula Rodrigues', cargo: 'Caixa', telefone: '11990006666', email: 'ana.caixa@cafeteria.com', salario: 1900.00, admissao: '2023-02-15', turno: 'Tarde', ativo: true});
+
+INSERT INTO funcionarios ({cpf: '77777777777', nome: 'Juliano Martins Costa', cargo: 'Estoquista', telefone: '11990007777', email: 'juliano.estoquista@cafeteria.com', salario: 1700.00, admissao: '2023-04-01', turno: 'Manhã', ativo: true});
+
+# ================================================
+# MESAS
+# ================================================
+INSERT INTO mesas ({numero: 1, capacidade: 2, tipo: 'interna', status: 'livre', ocupada_por: null});
+INSERT INTO mesas ({numero: 2, capacidade: 2, tipo: 'interna', status: 'livre', ocupada_por: null});
+INSERT INTO mesas ({numero: 3, capacidade: 4, tipo: 'interna', status: 'livre', ocupada_por: null});
+INSERT INTO mesas ({numero: 4, capacidade: 4, tipo: 'interna', status: 'livre', ocupa_por: null});
+INSERT INTO mesas ({numero: 5, capacidade: 6, tipo: 'externa', status: 'livre', ocupada_por: null});
+INSERT INTO mesas ({numero: 6, capacidade: 6, tipo: 'externa', status: 'livre', ocupada_por: null});
+INSERT INTO mesas ({numero: 7, capacidade: 8, tipo: 'VIP', status: 'livre', ocupada_por: null});
+INSERT INTO mesas ({numero: 8, capacidade: 2, tipo: 'balcao', status: 'livre', ocupada_por: null});
+
+# ================================================
+# PEDIDOS
+# ================================================
+# Pedido 1 - Presencial
+INSERT INTO pedidos ({id: 1001, data: '2024-03-15', hora: '08:30', mesa: 1, cliente: '11122233344', funcionario: '22222222222', tipo: 'presencial', status: 'concluido', forma_pagamento: 'pix', valor_subtotal: 32.00, desconto: 0, valor_total: 32.00});
+
+INSERT INTO itens_pedido ({pedido: 1001, produto: 'CAF001', quantidade: 1, preco_unitario: 6.00, desconto: 0, subtotal: 6.00});
+INSERT INTO itens_pedido ({pedido: 1001, produto: 'LAN001', quantidade: 1, preco_unitario: 18.00, desconto: 0, subtotal: 18.00});
+INSERT INTO itens_pedido ({pedido: 1001, produto: 'DOC001', quantidade: 1, preco_unitario: 12.00, desconto: 0, subtotal: 12.00});
+
+# Pedido 2 - Presencial
+INSERT INTO pedidos ({id: 1002, data: '2024-03-15', hora: '09:15', mesa: 3, cliente: '22233344455', funcionario: '33333333333', tipo: 'presencial', status: 'concluido', forma_pagamento: 'cartao_credito', valor_subtotal: 27.00, desconto: 2.00, valor_total: 25.00});
+
+INSERT INTO itens_pedido ({pedido: 1002, produto: 'CAF002', quantidade: 1, preco_unitario: 12.00, desconto: 0, subtotal: 12.00});
+INSERT INTO itens_pedido ({pedido: 1002, produto: 'PAD001', quantidade: 2, preco_unitario: 3.00, desconto: 1.00, subtotal: 5.00});
+INSERT INTO itens_pedido ({pedido: 1002, produto: 'DOC003', quantidade: 1, preco_unitario: 10.00, desconto: 0, subtotal: 10.00});
+
+# Pedido 3 - Delivery
+INSERT INTO pedidos ({id: 1003, data: '2024-03-15', hora: '10:00', mesa: null, cliente: '44455566677', funcionario: '44444444444', tipo: 'delivery', status: 'concluido', forma_pagamento: 'cartao_debito', valor_subtotal: 58.00, desconto: 5.00, valor_total: 53.00, endereco_entrega: 'Av. Paulista, 1000, São Paulo'});
+
+INSERT INTO itens_pedido ({pedido: 1003, produto: 'CAF003', quantidade: 2, preco_unitario: 14.00, desconto: 2.00, subtotal: 26.00});
+INSERT INTO itens_pedido ({pedido: 1003, produto: 'LAN003', quantidade: 1, preco_unitario: 14.00, desconto: 0, subtotal: 14.00});
+INSERT INTO itens_pedido ({pedido: 1003, produto: 'DOC002', quantidade: 1, preco_unitario: 15.00, desconto: 0, subtotal: 15.00});
+INSERT INTO itens_pedido ({pedido: 1003, produto: 'BG002', quantidade: 1, preco_unitario: 12.00, desconto: 0, subtotal: 12.00});
+
+# Pedido 4 - Empresarial
+INSERT INTO pedidos ({id: 1004, data: '2024-03-15', hora: '11:30', mesa: null, cliente: '12345678000100', funcionarios: '22222222222', tipo: 'corporativo', status: 'concluido', forma_pagamento: 'boleto', valor_subtotal: 350.00, desconto: 50.00, valor_total: 300.00, observacao: 'Entrega para reunião');
+
+INSERT INTO itens_pedido ({pedido: 1004, produto: 'CAF001', quantidade: 10, preco_unitario: 6.00, desconto: 20.00, subtotal: 40.00});
+INSERT INTO itens_pedido ({pedido: 1004, produto: 'CAF002', quantidade: 10, preco_unitario: 12.00, desconto: 20.00, subtotal: 100.00});
+INSERT INTO itens_pedido ({pedido: 1004, produto: 'LAN002', quantidade: 10, preco_unitario: 15.00, desconto: 10.00, subtotal: 140.00});
+INSERT INTO itens_pedido ({pedido: 1004, produto: 'DOC001', quantidade: 5, preco_unitario: 12.00, desconto: 0, subtotal: 60.00});
+INSERT INTO itens_pedido ({pedido: 1004, produto: 'BG001', quantidade: 5, preco_unitario: 7.00, desconto: 0, subtotal: 35.00});
+
+# Pedido 5 - Presencial
+INSERT INTO pedidos ({id: 1005, data: '2024-03-15', hora: '14:00', mesa: 5, cliente: '55566677788', funcionarios: '33333333333', tipo: 'presencial', status: 'concluido', forma_pagamento: 'pix', valor_subtotal: 45.00, desconto: 0, valor_total: 45.00});
+
+INSERT INTO itens_pedido ({pedido: 1005, produto: 'CAF004', quantidade: 1, preco_unitario: 16.00, desconto: 0, subtotal: 16.00});
+INSERT INTO itens_pedido ({pedido: 1005, produto: 'LAN004', quantidade: 3, preco_unitario: 6.00, desconto: 0, subtotal: 18.00});
+INSERT INTO itens_pedido ({pedido: 1005, produto: 'BG004', quantidade: 1, preco_unitario: 18.00, desconto: 0, subtotal: 18.00});
+
+# Pedido 6 - Delivery
+INSERT INTO pedidos ({id: 1006, data: '2024-03-15', hora: '15:30', mesa: null, cliente: '66677788899', funcionario: '44444444444', tipo: 'delivery', status: 'concluido', forma_pagamento: 'pix', valor_subtotal: 22.00, desconto: 0, valor_total: 22.00, endereco_entrega: 'Av. Brasil, 500, São Paulo'});
+
+INSERT INTO itens_pedido ({pedido: 1006, produto: 'CAF007', quantidade: 1, preco_unitario: 14.00, desconto: 0, subtotal: 14.00});
+INSERT INTO itens_pedido ({pedido: 1006, produto: 'DOC005', quantidade: 1, preco_unitario: 18.00, desconto: 0, subtotal: 18.00});
+
+# Pedido 7 - Aberto
+INSERT INTO pedidos ({id: 1007, data: '2024-03-15', hora: '16:00', mesa: 4, cliente: '77788899900', funcionario: '22222222222', tipo: 'presencial', status: 'aberto', forma_pagamento: null, valor_subtotal: 0, desconto: 0, valor_total: 0});
+
+# ================================================
+# CAIXA / MOVIMENTAÇÕES
+# ================================================
+INSERT INTO caixa ({id: 1, data: '2024-03-15', hora_abertura: '08:00', hora_fechamento: '18:00', saldo_inicial: 500.00, total_vendas: 477.00, total_recebimentos: 477.00, total_despesas: 50.00, saldo_final: 927.00, responsavel: '11111111111', status: 'fechado'});
+
+INSERT INTO caixa ({id: 2, data: '2024-03-16', hora_abertura: '08:00', hora_fechamento: null, saldo_inicial: 500.00, total_vendas: 0, total_recebimentos: 0, total_despesas: 0, saldo_final: 500.00, responsavel: '11111111111', status: 'aberto'});
+
+# ================================================
+# ESTOQUE
+# ================================================
+INSERT INTO estoque ({produto: 'CAF001', quantidade: 100, unidade: 'unidade', minima: 20, maxima: 200, custo_unitario: 1.50});
+INSERT INTO estoque ({produto: 'CAF002', quantidade: 100, unidade: 'unidade', minima: 20, maxima: 200, custo_unitario: 2.50});
+INSERT INTO estoque ({produto: 'LAN001', quantidade: 30, unidade: 'unidade', minima: 10, maxima: 50, custo_unitario: 5.00});
+INSERT INTO estoque ({produto: 'DOC001', quantidade: 20, unidade: 'unidade', minima: 5, maxima: 30, custo_unitario: 3.00});
+INSERT INTO estoque ({produto: 'PAD001', quantidade: 100, unidade: 'unidade', minima: 30, maxima: 150, custo_unitario: 0.80});
+INSERT INTO estoque ({produto: 'BG001', quantidade: 100, unidade: 'unidade', minima: 30, maxima: 150, custo_unitario: 2.50});
+INSERT INTO estoque ({produto: 'GRA001', quantidade: 40, unidade: 'pacote', minima: 10, maxima: 60, custo_unitario: 12.00});
+
+# ================================================
+# RELATÓRIOS
+# ================================================
+INSERT INTO relatorios ({tipo: 'vendas', data: '2024-03-15', periodo: 'dia', total_pedidos: 6, total_vendas: 477.00, ticket_medio: 79.50, produtos_mais_vendidos: ['Café Latte', 'Café Expresso', 'Sanduíche Natural'], clientes_novos: 0, status: 'gerado'});
+
+INSERT INTO relatorios ({tipo: 'estoque', data: '2024-03-15', periodo: 'dia', itens_abaixo_minimo: 0, valor_total_estoque: 1250.00, status: 'gerado'});
+
+# Consultas
+FIND categorias;
+FIND fornecedores;
+FIND produtos;
+FIND clientes;
+FIND funcionarios;
+FIND mesas;
+FIND pedidos;
+FIND estoque;
+FIND caixa;
+FIND relatorios;

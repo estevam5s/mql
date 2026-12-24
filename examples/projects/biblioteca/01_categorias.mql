@@ -1,0 +1,13 @@
+USE biblioteca;
+
+-- Inserir categorias
+INSERT INTO categorias { nome: "Ficção", descricao: "Romances e histórias ficcionais" };
+INSERT INTO categorias { nome: "Não-Ficção", descricao: "Livros informativos e técnicos" };
+INSERT INTO categorias { nome: "Ciências", descricao: "Livros de ciências naturais e exatas" };
+INSERT INTO categorias { nome: "História", descricao: "Livros históricos e biografias" };
+INSERT INTO categorias { nome: "Tecnologia", descricao: "Livros de tecnologia e programação" };
+INSERT INTO categorias { nome: "Arte", descricao: "Livros sobre arte e cultura" };
+INSERT INTO categorias { nome: "Infantil", descricao: "Livros para crianças" };
+INSERT INTO categorias { nome: "Didáticos", descricao: "Livros didáticos e acadêmicos" };
+
+SELECT "Categorias inseridas com sucesso!";

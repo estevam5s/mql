@@ -1,0 +1,50 @@
+-- ============================================================
+-- MENU PRINCIPAL - GESTÃO DE ESTOQUE
+-- ============================================================
+
+-- Opções disponíveis:
+
+-- 1. INICIALIZAÇÃO (rode uma vez)
+--    ./mql run project/init_estoque.mql
+
+-- 2. MOVIMENTAÇÕES (rode para registrar entradas/saídas)
+--    ./mql run project/movimentacoes.mql
+
+-- 3. CONSULTAS (rode para ver relatórios)
+--    ./mql run project/consultas.mql
+
+-- 4. OPERAÇÕES (rode para CRUD)
+--    ./mql run project/operacoes.mql
+
+-- ============================================================
+-- EXEMPLOS DE USO INTERATIVO
+-- ============================================================
+
+USE gestao_estoque;
+
+-- Verificar estoque
+FIND produtos WHERE ativo = true SELECT codigo, nome, quantidade_estoque;
+
+-- Verificar estoque baixo
+FIND produtos WHERE quantidade_estoque < quantidade_minima SELECT codigo, nome, quantidade_estoque;
+
+-- Nova venda
+INSERT INTO movimentacoes {
+    tipo: "saida",
+    operacao: "venda",
+    quantidade: 1,
+    produto_nome: "Mouse Wireless"
+};
+
+-- Atualizar estoque
+UPDATE produtos SET { quantidade_estoque: 100 } WHERE codigo = "ELEC002";
+
+-- Verificar fornecedores
+FIND fornecedores SELECT nome, cnpj;
+
+-- Ver categorias
+FIND categorias SELECT nome, descricao;
+
+-- ============================================================
+-- FIM
+-- ============================================================

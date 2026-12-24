@@ -1,0 +1,18 @@
+USE biblioteca;
+
+-- Novo livro
+INSERT INTO livros { titulo: "Código Limpo", isbn: "978-85-359-9999-9", ano_publicacao: 2020, quantidade_total: 3, quantidade_disponivel: 3, categoria_nome: "Tecnologia", autor_nome: "Robert C. Martin", editora_nome: "Editora Alta Books" };
+
+-- Novo autor
+INSERT INTO autores { nome: "Andrew Tanenbaum", nacionalidade: "Americana", data_nascimento: "1944-10-16" };
+
+-- Novo usuário
+INSERT INTO usuarios { nome: "Novo Leitor", cpf: "99999999999", email: "novo@email.com", telefone: "11999999999", tipo: "aluno", data_cadastro: "2025-02-15" };
+
+-- Atualizar quantidade de livro
+UPDATE livros SET { quantidade_disponivel: 4 } WHERE titulo = "Dom Casmurro";
+
+-- Novo empréstimo
+INSERT INTO emocartoes { livro_titulo: "Código Limpo", usuario_nome: "Novo Leitor", data_emprestimo: "2025-02-15", data_devolucao_prevista: "2025-03-01", status: "ativo" };
+
+SELECT "Operações executadas com sucesso!";

@@ -1,0 +1,44 @@
+# Binários compilados
+shell
+mql
+mqld
+mql-docgen
+run
+debug*
+shell2
+
+# Diretório de dados
+data/
+*.db
+
+# Dependências Go
+vendor/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Build artifacts
+*.out
+*.exe
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Secrets
+.env
+.env.local
+*.pem
+*.key

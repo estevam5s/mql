@@ -1,0 +1,7 @@
+USE gestao_estoque
+INSERT INTO categorias { nome: "Eletronicos" }
+INSERT INTO categorias { nome: "Informatica" }
+INSERT INTO categorias { nome: "Escritorio" }
+INSERT INTO categorias { nome: "Moveis" }
+INSERT INTO categorias { nome: "Papelaria" }
+SELECT "Categorias inseridas!"

@@ -1,0 +1,119 @@
+# Script MQL - Sistema de Pedidos de Restaurante
+# ===============================================
+# Gerenciamento de pedidos, cardápio, clientes e mesas
+
+# Inicializar banco de dados
+INIT DATABASE restaurante;
+
+# Selecionar banco
+USE restaurante;
+
+# Criar collections
+CREATE COLLECTION clientes;
+CREATE COLLECTION mesas;
+CREATE COLLECTION categorias;
+CREATE COLLECTION produtos;
+CREATE COLLECTION pedidos;
+CREATE COLLECTION itens_pedido;
+
+# ================================================
+# CATEGORIAS
+# ================================================
+INSERT INTO categorias ({id: 1, nome: 'Entradas', descricao: 'Pratos para iniciar'});
+INSERT INTO categorias ({id: 2, nome: 'Pratos Principais', descricao: 'Pratos principais do cardápio'});
+INSERT INTO categorias ({id: 3, nome: 'Bebidas', descricao: 'Bebidas diversas'});
+INSERT INTO categorias ({id: 4, nome: 'Sobremesas', descricao: 'Doces e sobremesas'});
+INSERT INTO categorias ({id: 5, nome: 'Lanches', descricao: 'Lanches rápidos'});
+
+# ================================================
+# PRODUTOS / CARDÁPIO
+# ================================================
+INSERT INTO produtos ({codigo: 'E001', nome: 'Bruschetta', descricao: 'Pão italiano com tomate e manjericão', preco: 18.90, categoria: 'Entradas', disponivel: true});
+INSERT INTO produtos ({codigo: 'E002', nome: 'Bolinhos de Bacalhau', descricao: '6 unidades', preco: 24.90, categoria: 'Entradas', disponivel: true});
+INSERT INTO produtos ({codigo: 'E003', nome: 'Carpaccio', descricao: 'Carpaccio de carne com rúcula', preco: 32.90, categoria: 'Entradas', disponivel: true});
+
+INSERT INTO produtos ({codigo: 'P001', nome: 'Filé Mignon', descricao: 'Filé mignon 250g com batata', preco: 68.90, categoria: 'Pratos Principais', disponivel: true});
+INSERT INTO produtos ({codigo: 'P002', nome: 'Picanha na Brasa', descricao: 'Picanha 300g com arroz e feijão', preco: 72.90, categoria: 'Pratos Principais', disponivel: true});
+INSERT INTO produtos ({codigo: 'P003', nome: 'Salmão Grelhado', descricao: 'Salmão com legumes', preco: 58.90, categoria: 'Pratos Principais', disponivel: true});
+INSERT INTO produtos ({codigo: 'P004', nome: 'Frango à Parmegiana', descricao: 'Frango empanado com molho', preco: 45.90, categoria: 'Pratos Principais', disponivel: true});
+INSERT INTO produtos ({codigo: 'P005', nome: 'Lasanha à Bolonhesa', descricao: 'Lasanha tradicional', preco: 42.90, categoria: 'Pratos Principais', disponivel: true});
+
+INSERT INTO produtos ({codigo: 'B001', nome: 'Refrigerante Lata', descricao: 'Coca, Guaraná, Sprite', preco: 6.90, categoria: 'Bebidas', disponivel: true});
+INSERT INTO produtos ({codigo: 'B002', nome: 'Suco Natural', descricao: 'Laranja, Limão, Manga', preco: 12.90, categoria: 'Bebidas', disponivel: true});
+INSERT INTO produtos ({codigo: 'B003', nome: 'Cerveja Artesanal', descricao: 'IPA, Pilsen, Weiss', preco: 18.90, categoria: 'Bebidas', disponivel: true});
+INSERT INTO produtos ({codigo: 'B004', nome: 'Vinho Tinto', descricao: 'Copa Barcelona', preco: 45.90, categoria: 'Bebidas', disponivel: true});
+INSERT INTO produtos ({codigo: 'B005', nome: 'Água Mineral', descricao: 'Com ou sem gás', preco: 5.90, categoria: 'Bebidas', disponivel: true});
+
+INSERT INTO produtos ({codigo: 'S001', nome: 'Pudim de Leite', descricao: 'Pudim tradicional', preco: 15.90, categoria: 'Sobremesas', disponivel: true});
+INSERT INTO produtos ({codigo: 'S002', nome: 'Torta Alemã', descricao: 'Fatia', preco: 18.90, categoria: 'Sobremesas', disponivel: true});
+INSERT INTO produtos ({codigo: 'S003', nome: 'Sorvete', descricao: '3 bolas', preco: 14.90, categoria: 'Sobremesas', disponivel: true});
+
+INSERT INTO produtos ({codigo: 'L001', nome: 'Hambúrguer Artesanal', descricao: 'Pão brioche, burger 180g', preco: 32.90, categoria: 'Lanches', disponivel: true});
+INSERT INTO produtos ({codigo: 'L002', nome: 'Cheeseburger', descricao: 'Com cheddar e bacon', preco: 28.90, categoria: 'Lanches', disponivel: true});
+INSERT INTO produtos ({codigo: 'L003', nome: 'Hot Dog', descricao: 'Salsicha premium', preco: 18.90, categoria: 'Lanches', disponivel: true});
+
+# ================================================
+# MESAS
+# ================================================
+INSERT INTO mesas ({numero: 1, capacidade: 4, status: 'livre'});
+INSERT INTO mesas ({numero: 2, capacidade: 4, status: 'livre'});
+INSERT INTO mesas ({numero: 3, capacidade: 6, status: 'livre'});
+INSERT INTO mesas ({numero: 4, capacidade: 2, status: 'livre'});
+INSERT INTO mesas ({numero: 5, capacidade: 8, status: 'livre'});
+INSERT INTO mesas ({numero: 6, capacidade: 4, status: 'ocupada'});
+INSERT INTO mesas ({numero: 7, capacidade: 2, status: 'reservada'});
+INSERT INTO mesas ({numero: 8, capacidade: 6, status: 'livre'});
+
+# ================================================
+# CLIENTES
+# ================================================
+INSERT INTO clientes ({cpf: '11122233344', nome: 'Carlos Silva', telefone: '11988887777', email: 'carlos@email.com', fidelidade: 'ouro'});
+INSERT INTO clientes ({cpf: '22233344455', nome: 'Mariana Oliveira', telefone: '11988887778', email: 'mariana@email.com', fidelidade: 'prata'});
+INSERT INTO clientes ({cpf: '33344455566', nome: 'Roberto Santos', telefone: '11988887779', email: 'roberto@email.com', fidelidade: 'bronze'});
+INSERT INTO clientes ({cpf: '44455566677', nome: 'Juliana Costa', telefone: '11988887770', email: 'juliana@email.com', fidelidade: 'ouro'});
+INSERT INTO clientes ({cpf: '55566677788', nome: 'Paulo Almeida', telefone: '11988887771', email: 'paulo@email.com', fidelidade: 'prata'});
+INSERT INTO clientes ({cpf: '66677788899', nome: 'Fernanda Lima', telefone: '11988887772', email: 'fernanda@email.com', fidelidade: 'ouro'});
+
+# ================================================
+# PEDIDOS
+# ================================================
+INSERT INTO pedidos ({id: 1001, mesa: 1, cliente: '11122233344', data: '2024-03-15', hora: '12:30', status: 'finalizado', valor_total: 156.70, forma_pagamento: 'dinheiro'});
+
+INSERT INTO pedidos ({id: 1002, mesa: 3, cliente: '22233344455', data: '2024-03-15', hora: '13:00', status: 'em_preparacao', valor_total: 234.60, forma_pagamento: 'cartao'});
+
+INSERT INTO pedidos ({id: 1003, mesa: 6, cliente: '33344455566', data: '2024-03-15', hora: '19:30', status: 'aberto', valor_total: 0, forma_pagamento: null});
+
+INSERT INTO pedidos ({id: 1004, mesa: 4, cliente: '44455566677', data: '2024-03-14', hora: '20:00', status: 'finalizado', valor_total: 189.90, forma_pagamento: 'pix'});
+
+INSERT INTO pedidos ({id: 1005, mesa: 5, cliente: '55566677788', data: '2024-03-14', hora: '21:15', status: 'finalizado', valor_total: 312.50, forma_pagamento: 'cartao'});
+
+# ================================================
+# ITENS DOS PEDIDOS
+# ================================================
+INSERT INTO itens_pedido ({pedido: 1001, produto: 'E001', quantidade: 1, preco_unitario: 18.90, subtotal: 18.90});
+INSERT INTO itens_pedido ({pedido: 1001, produto: 'P001', quantidade: 1, preco_unitario: 68.90, subtotal: 68.90});
+INSERT INTO itens_pedido ({pedido: 1001, produto: 'B002', quantidade: 2, preco_unitario: 12.90, subtotal: 25.80});
+INSERT INTO itens_pedido ({pedido: 1001, produto: 'S001', quantidade: 2, preco_unitario: 15.90, subtotal: 31.80});
+INSERT INTO itens_pedido ({pedido: 1001, produto: 'B005', quantidade: 1, preco_unitario: 5.90, subtotal: 5.90});
+
+INSERT INTO itens_pedido ({pedido: 1002, produto: 'E002', quantidade: 1, preco_unitario: 24.90, subtotal: 24.90});
+INSERT INTO itens_pedido ({pedido: 1002, produto: 'P002', quantidade: 2, preco_unitario: 72.90, subtotal: 145.80});
+INSERT INTO itens_pedido ({pedido: 1002, produto: 'B004', quantidade: 1, preco_unitario: 45.90, subtotal: 45.90});
+INSERT INTO itens_pedido ({pedido: 1002, produto: 'S002', quantidade: 1, preco_unitario: 18.90, subtotal: 18.90});
+
+INSERT INTO itens_pedido ({pedido: 1003, produto: 'L001', quantidade: 2, preco_unitario: 32.90, subtotal: 65.80});
+INSERT INTO itens_pedido ({pedido: 1003, produto: 'B001', quantidade: 2, preco_unitario: 6.90, subtotal: 13.80});
+INSERT INTO itens_pedido ({pedido: 1003, produto: 'B005', quantidade: 1, preco_unitario: 5.90, subtotal: 5.90});
+
+INSERT INTO itens_pedido ({pedido: 1004, produto: 'P003', quantidade: 1, preco_unitario: 58.90, subtotal: 58.90});
+INSERT INTO itens_pedido ({pedido: 1004, produto: 'P005', quantidade: 1, preco_unitario: 42.90, subtotal: 42.90});
+INSERT INTO itens_pedido ({pedido: 1004, produto: 'B003', quantidade: 3, preco_unitario: 18.90, subtotal: 56.70});
+INSERT INTO itens_pedido ({pedido: 1004, produto: 'S003', quantidade: 2, preco_unitario: 14.90, subtotal: 29.80});
+
+# Consultas
+FIND categorias;
+FIND produtos;
+FIND mesas;
+FIND clientes;
+FIND pedidos;
+FIND itens_pedido;

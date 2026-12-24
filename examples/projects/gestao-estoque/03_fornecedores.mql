@@ -1,0 +1,4 @@
+INSERT INTO fornecedores { nome: "Tech Distribuidora", cnpj: "12345678000190" }
+INSERT INTO fornecedores { nome: "Office Brasil", cnpj: "23456789000101" }
+INSERT INTO fornecedores { nome: "Papel & Cia", cnpj: "34567890000112" }
+SELECT "Fornecedores inseridos!"

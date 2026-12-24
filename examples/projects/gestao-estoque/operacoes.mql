@@ -1,0 +1,238 @@
+-- ============================================================
+-- OPERAÇÕES DE ESTOQUE
+-- Inserção, Atualização, Remoção
+-- ============================================================
+
+USE gestao_estoque;
+
+-- ============================================================
+-- 1. NOVAS ENTRADAS (COMPRAS)
+-- ============================================================
+
+-- Registrar compra de teclado
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_teclado",
+    produto_codigo: "ELEC004",
+    produto_nome: "Teclado Mecânico HyperX",
+    tipo: "entrada",
+    operacao: "compra",
+    quantidade: 30,
+    preco_unitario: 180.00,
+    valor_total: 5400.00,
+    fornecedor_nome: "Tech Distribuidora Ltda",
+    nota_fiscal: "NF-001250",
+    data: timestamp(),
+    observacao: "Compra para reposição",
+    usuario: "estoquista",
+    created_at: timestamp()
+};
+
+-- Registrar compra de cadernos
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_caderno",
+    produto_codigo: "PAPEL003",
+    produto_nome: "Caderno Universitario 200 folhas",
+    tipo: "entrada",
+    operacao: "compra",
+    quantidade: 200,
+    preco_unitario: 8.00,
+    valor_total: 1600.00,
+    fornecedor_nome: "Papel & Cia Ltda",
+    nota_fiscal: "NF-001251",
+    data: timestamp(),
+    observacao: "Reposição de estoque",
+    usuario: "estoquista",
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- 2. NOVAS VENDAS
+-- ============================================================
+
+-- Registrar venda de notebook
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_001",
+    produto_codigo: "ELEC001",
+    produto_nome: "Notebook Dell Inspiron 15",
+    tipo: "saida",
+    operacao: "venda",
+    quantidade: 3,
+    preco_unitario: 3499.00,
+    valor_total: 10497.00,
+    cliente: "Tech Innovate Ltda",
+    nota_fiscal: "NF-5010",
+    data: timestamp(),
+    observacao: "Múltiplas estações de trabalho",
+    usuario: "vendedor",
+    created_at: timestamp()
+};
+
+-- Registrar venda de cadeiras
+INSERT INTO movimentacoes {
+    id: uuid(),
+    produto_id: "prod_003",
+    produto_codigo: "ESCR001",
+    produto_nome: "Cadeira Ergonomica Executive",
+    tipo: "saida",
+    operacao: "venda",
+    quantidade: 8,
+    preco_unitario: 599.00,
+    valor_total: 4792.00,
+    cliente: "Construtora Omega",
+    nota_fiscal: "NF-5011",
+    data: timestamp(),
+    observacao: "Equipamentos para obra",
+    usuario: "vendedor",
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- 3. ATUALIZAÇÃO DE ESTOQUE
+-- ============================================================
+
+-- Atualizar quantidade em estoque (após contagem)
+UPDATE produtos
+WHERE codigo = "ELEC002"
+SET { quantidade_estoque: 220 };
+
+UPDATE produtos
+WHERE codigo = "PAPEL001"
+SET { quantidade_estoque: 600 };
+
+-- Atualizar preço de venda
+UPDATE produtos
+WHERE codigo = "ELEC001"
+SET { preco_venda: 3799.00 };
+
+UPDATE produtos
+WHERE codigo = "ESCR003"
+SET { preco_venda: 749.00 };
+
+-- Ativar produto inativo
+UPDATE produtos
+WHERE codigo = "PROD000"
+SET { ativo: true };
+
+-- ============================================================
+-- 4. NOVO FORNECEDOR
+-- ============================================================
+
+INSERT INTO fornecedores {
+    id: uuid(),
+    nome: "Digital World Imports",
+    cnpj: "45.678.901/0001-23",
+    email: "compras@digitalworld.com.br",
+    telefone: "(11) 5555-6666",
+    endereco: {
+        rua: "Av. Faria Lima",
+        numero: "3500",
+        cidade: "São Paulo",
+        estado: "SP",
+        cep: "04538-133"
+    },
+    contato: "Carlos Souza",
+    ativo: true,
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- 5. NOVA CATEGORIA
+-- ============================================================
+
+INSERT INTO categorias {
+    id: uuid(),
+    nome: "Acessórios",
+    descricao: "Cabos, carregadores e periféricos",
+    ativo: true,
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- 6. NOVO PRODUTO
+-- ============================================================
+
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "ACESS001",
+    nome: "Carregador Notebook 65W",
+    descricao: "Carregador universal para notebooks 65W, compatível com Dell/Lenovo/HP",
+    categoria_id: "cat_acessorios",
+    categoria_nome: "Acessórios",
+    fornecedor_id: "forn_digital",
+    fornecedor_nome: "Digital World Imports",
+    preco_custo: 45.00,
+    preco_venda: 89.90,
+    unidade: "un",
+    quantidade_estoque: 50,
+    quantidade_minima: 15,
+    quantidade_maxima: 200,
+    localizacao: "A-03-01",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "ACESS002",
+    nome: "Cabo HDMI 2m",
+    descricao: "Cabo HDMI 2 metros, 4K, gold plated",
+    categoria_id: "cat_acessorios",
+    categoria_nome: "Acessórios",
+    fornecedor_id: "forn_digital",
+    fornecedor_nome: "Digital World Imports",
+    preco_custo: 8.00,
+    preco_venda: 19.90,
+    unidade: "un",
+    quantidade_estoque: 100,
+    quantidade_minima: 30,
+    quantidade_maxima: 500,
+    localizacao: "A-03-02",
+    ativo: true,
+    created_at: timestamp()
+};
+
+INSERT INTO produtos {
+    id: uuid(),
+    codigo: "ACESS003",
+    nome: "Hub USB 4 Portas",
+    descricao: "Hub USB 3.0, 4 portas, plug and play",
+    categoria_id: "cat_acessorios",
+    categoria_nome: "Acessórios",
+    fornecedor_id: "forn_tech",
+    fornecedor_nome: "Tech Distribuidora Ltda",
+    preco_custo: 18.00,
+    preco_venda: 39.90,
+    unidade: "un",
+    quantidade_estoque: 75,
+    quantidade_minima: 20,
+    quantidade_maxima: 300,
+    localizacao: "A-03-03",
+    ativo: true,
+    created_at: timestamp()
+};
+
+-- ============================================================
+-- 7. REMOÇÕES E INATIVAÇÕES
+-- ============================================================
+
+-- Inativar produto (soft delete)
+UPDATE produtos
+WHERE codigo = "PAPEL004"
+SET { ativo: false };
+
+-- Inativar fornecedor
+UPDATE fornecedores
+WHERE cnpj = "12.345.678/0001-90"
+SET { ativo: false };
+
+-- Remover movimentação (erro de registro)
+-- DELETE FROM movimentacoes WHERE id = "mov_erro";
+
+-- ============================================================
+-- FIM DAS OPERAÇÕES
+-- ============================================================
+
+SELECT "Operacoes executadas com sucesso!" AS mensagem;
