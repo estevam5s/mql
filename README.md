@@ -1,48 +1,68 @@
 <div align="center">
 
-# MQL · Modular Quantum Language
+<img src="docs/marca/logo.svg" alt="Logo: MQL" width="120" />
 
-**Linguagem de consulta e banco de dados NoSQL multi-modelo, escrito em Go, com servidor, shell interativo, API, cluster e plugins.**
+# MQL: linguagem de consulta e banco NoSQL em Go
 
-Armazenamento LSM-Tree com compactação automática, transações ACID, replicação com Raft, índices e uma sintaxe declarativa (`CREATE COLLECTION`, `INSERT INTO`, `FIND`, `UPDATE`).
+**Um banco de documentos com linguagem própria, do lexer ao disco, escrito do zero em Go.**
 
-[Capacidades](CAPABILITIES.md) · [Histórico de versões](CHANGELOG.md) · [Documentação](docs/)
+Modular Quantum Language: servidor, shell interativo e API sobre um armazenamento LSM-Tree, com transações, índices, plugins e replicação com Raft. A sintaxe é declarativa: `CREATE COLLECTION`, `INSERT INTO`, `FIND`, `UPDATE`.
 
-![Versão](https://img.shields.io/badge/MQL-v1.0.0-1F6FEB?style=flat-square)
-![Go](https://img.shields.io/badge/Go_1.21+-00ADD8?style=flat-square&logo=go&logoColor=white)
-![Licença](https://img.shields.io/badge/licença-Apache_2.0-3DA639?style=flat-square)
+🔗 **Capacidades:** [CAPABILITIES.md](CAPABILITIES.md) · **Histórico:** [CHANGELOG.md](CHANGELOG.md) · **Documentação:** [docs/](docs/)
+
+> 🤝 **Vai continuar o projeto (você ou outro agente/dev)?** O núcleo está em `internal/`. As pastas `cmd/debug*` são utilitários de depuração. Há um arquivo de teste automático só: antes de guardar dados importantes aqui, amplie os testes.
+
+<br/>
+
+![Go](https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)
+![LSM-Tree](https://img.shields.io/badge/LSM--Tree-0B2545?style=for-the-badge&logoColor=white)
+![Raft](https://img.shields.io/badge/Raft-46B8A6?style=for-the-badge&logoColor=white)
+![gRPC](https://img.shields.io/badge/gRPC-244C5A?style=for-the-badge&logoColor=white)
+![Apache 2.0](https://img.shields.io/badge/Apache_2.0-D22128?style=for-the-badge&logo=apache&logoColor=white)
 
 </div>
 
-> **Vai continuar o projeto (pessoa ou agente de IA)?** O núcleo está em `internal/` (lexer, parser, planner, executor,
-> storage, transaction, replication). As pastas `cmd/debug*` são utilitários de depuração, não binários de produção.
+---
+
+## 📑 Sumário
+
+1. [O que é](#-o-que-é)
+2. [É um SaaS ou Micro-SaaS?](#-é-um-saas-ou-micro-saas)
+3. [Em números](#-em-números)
+4. [Como funciona em 30 segundos](#-como-funciona-em-30-segundos)
+5. [O que é o MQL?](#-o-que-é-o-mql)
+6. [Características Principais](#-características-principais)
+7. [Instalação](#-instalação)
+8. [Quick Start](#-quick-start)
+9. [Linguagem MQL](#-linguagem-mql)
+10. [Arquitetura](#-arquitetura)
+11. [Transações ACID](#-transações-acid)
+12. [Cluster e Replicação](#-cluster-e-replicação)
+13. [Segurança](#-segurança)
+14. [Estrutura de Arquivos](#-estrutura-de-arquivos)
+15. [Roadmap](#-roadmap)
+16. [Exemplos de Projetos](#-exemplos-de-projetos)
+17. [Contribuição](#-contribuição)
+18. [Links Úteis](#-links-úteis)
+19. [Contato](#-contato)
+20. [Perguntas frequentes](#-perguntas-frequentes)
+21. [Licença](#-licença)
 
 ---
 
-## Sumário
+## 🎯 O que é
 
-1. [Em números](#em-números)
-2. [Como funciona em 30 segundos](#como-funciona-em-30-segundos)
-3. [O que é o MQL?](#o-que-é-o-mql)
-4. [Características Principais](#características-principais)
-5. [Instalação](#instalação)
-6. [Quick Start](#quick-start)
-7. [Linguagem MQL](#linguagem-mql)
-8. [Arquitetura](#arquitetura)
-9. [Transações ACID](#transações-acid)
-10. [Cluster e Replicação](#cluster-e-replicação)
-11. [Segurança](#segurança)
-12. [Estrutura de Arquivos](#estrutura-de-arquivos)
-13. [Roadmap](#roadmap)
-14. [Exemplos de Projetos](#exemplos-de-projetos)
-15. [Contribuição](#contribuição)
-16. [Links Úteis](#links-úteis)
-17. [Contato](#contato)
-18. [Licença](#licença)
+MQL (Modular Quantum Language): linguagem de consulta e banco de dados NoSQL multi-modelo e distribuído, escrito em Go, com servidor (mqld), shell interativo, API, cluster, plugins e segurança enterprise.
 
 ---
 
-## Em números
+## 🏷 É um SaaS ou Micro-SaaS?
+
+Projeto de engenharia de banco de dados e linguagem. Não é um serviço contratável.
+
+---
+
+## 📊 Em números
 
 | Item | Quantidade |
 |---|---|
@@ -54,7 +74,7 @@ Armazenamento LSM-Tree com compactação automática, transações ACID, replica
 
 ---
 
-## Como funciona em 30 segundos
+## ⚡ Como funciona em 30 segundos
 
 1. Você escreve uma consulta MQL no shell (`mql`) ou manda pela API.
 2. O lexer e o parser montam a AST; o planner e o optimizer escolhem o caminho e os índices.
@@ -63,7 +83,7 @@ Armazenamento LSM-Tree com compactação automática, transações ACID, replica
 
 ---
 
-## O que é o MQL?
+## 📌 O que é o MQL?
 
 MQL (Modular Quantum Language) é uma **linguagem de consulta e banco de dados NoSQL multi-model distribuído**, projetado para combinar:
 
@@ -73,13 +93,11 @@ MQL (Modular Quantum Language) é uma **linguagem de consulta e banco de dados N
 - **Resiliência**: Sistema de replicação Raft e transações ACID
 - **Extensibilidade**: Sistema de clusters distribuídos
 
-> **Nota:** O MQL é um projeto em desenvolvimento ativo. A versão atual (v1.0.0) é production-ready com cluster de alta disponibilidade, plugins extensíveis e segurança enterprise.
+> **Nota:** O MQL é um projeto em desenvolvimento ativo. A versão atual (v1.0.0) reúne cluster de alta disponibilidade, plugins extensíveis e segurança enterprise.
 
 ---
 
----
-
-## Características Principais
+## 📌 Características Principais
 
 | Característica | Descrição |
 |----------------|-----------|
@@ -102,9 +120,7 @@ MQL (Modular Quantum Language) é uma **linguagem de consulta e banco de dados N
 
 ---
 
----
-
-## Instalação
+## 💻 Instalação
 
 ### Pré-requisitos
 
@@ -145,9 +161,7 @@ Collection 'hello' criada
 
 ---
 
----
-
-## Quick Start
+## 💻 Quick Start
 
 ### 1. Criar um Banco de Dados
 
@@ -194,9 +208,7 @@ Collection 'hello' criada
 
 ---
 
----
-
-## Linguagem MQL
+## 📌 Linguagem MQL
 
 ### Comandos Básicos
 
@@ -411,9 +423,7 @@ FIND itens WHERE quantidade < 20;
 
 ---
 
----
-
-## Arquitetura
+## 🧠 Arquitetura
 
 ### Visão Geral
 
@@ -544,9 +554,7 @@ O MQL implementa um storage engine LSM-Tree completo:
 
 ---
 
----
-
-## Transações ACID
+## 📌 Transações ACID
 
 ### MVCC (Multiversion Concurrency Control)
 
@@ -611,9 +619,7 @@ type Lock struct {
 
 ---
 
----
-
-## Cluster e Replicação
+## 📌 Cluster e Replicação
 
 ### Raft Consensus
 
@@ -655,9 +661,7 @@ Replicação de operações:
 
 ---
 
----
-
-## Segurança
+## 🔒 Segurança
 
 ### Autenticação (`internal/auth/auth.go`)
 
@@ -675,9 +679,7 @@ Permissões granulares:
 
 ---
 
----
-
-## Estrutura de Arquivos
+## 🧠 Estrutura de Arquivos
 
 ```
 data/
@@ -697,9 +699,7 @@ data/
 
 ---
 
----
-
-## Roadmap
+## 🔭 Roadmap
 
 ### v0.1.0  (15/02/2026)
 - [x] Lexer com 80+ palavras reservadas
@@ -811,9 +811,7 @@ data/
 
 ---
 
----
-
-## Exemplos de Projetos
+## 📝 Exemplos de Projetos
 
 O MQL inclui vários exemplos práticos:
 
@@ -841,9 +839,7 @@ bash examples/projects/cafeteria/run_cafeteria.sh
 
 ---
 
----
-
-## Contribuição
+## 🤝 Contribuição
 
 ### Como Contribuir
 
@@ -875,9 +871,7 @@ test: adicionar testes
 
 ---
 
----
-
-## Links Úteis
+## 📌 Links Úteis
 
 - **Documentação Completa**: [docs/tutorial.md](docs/tutorial.md)
 - **Changelog**: [CHANGELOG.md](CHANGELOG.md)
@@ -885,9 +879,7 @@ test: adicionar testes
 
 ---
 
----
-
-## Contato
+## 📌 Contato
 
 - **GitHub**: https://github.com/mql/mql
 - **Issues**: https://github.com/mql/mql/issues
@@ -901,6 +893,27 @@ test: adicionar testes
 
 ---
 
-## Licença
+## ❓ Perguntas frequentes
 
-Apache License 2.0.
+**Tem relação com computação quântica?**
+Não. "Quantum" é só o nome do projeto.
+
+**Posso trocar meu MongoDB por ele?**
+Não é o recomendado hoje. Use para estudo e testes até haver mais cobertura de testes.
+
+**Por onde começo a ler o código?**
+Siga a ordem de uma consulta: `lexer`, `parser`, `planner`, `optimizer`, `executor` e `storage`.
+
+---
+
+## 📄 Licença
+
+Apache 2.0, conforme declarado pelo autor. O arquivo `LICENSE` ainda não foi incluído no repositório.
+
+---
+
+<div align="center">
+
+Feito por [Estevam Souza](https://www.estevamsouza.com.br)
+
+</div>
