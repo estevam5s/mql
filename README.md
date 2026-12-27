@@ -908,7 +908,7 @@ Siga a ordem de uma consulta: `lexer`, `parser`, `planner`, `optimizer`, `execut
 
 ## 📄 Licença
 
-Apache 2.0, conforme declarado pelo autor. O arquivo `LICENSE` ainda não foi incluído no repositório.
+Apache 2.0, conforme declarado pelo autor. Texto completo em [`LICENSE`](LICENSE).
 
 ---
 
